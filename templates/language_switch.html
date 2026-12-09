@@ -1,0 +1,7 @@
+<span class="btn-group btn-group-sm" role="group" aria-label="{{ _('Language') }}">
+    {% for code, name in [('en', _('English')), ('es', _('Spanish'))] %}
+    <a href="{{ url_for('i18n.set_language', code=code) }}"
+       class="btn btn-light{{ ' active' if code == current_locale }}"
+       hreflang="{{ code }}"{% if code == current_locale %} aria-current="true"{% endif %}>{{ name }}</a>
+    {% endfor %}
+</span>

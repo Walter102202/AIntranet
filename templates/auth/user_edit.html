@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Editar Usuario - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Edit User - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="row">
         <div class="col-12 mb-3">
             <a href="{{ url_for('auth.users_list') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Volver
+                <i class="bi bi-arrow-left"></i> {{ _('Back') }}
             </a>
         </div>
     </div>
@@ -16,24 +16,24 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-pencil"></i> Editar Usuario: {{ user.username }}</h5>
+                    <h5 class="mb-0"><i class="bi bi-pencil"></i> {{ _('Edit User:') }} {{ user.username }}</h5>
                 </div>
                 <div class="card-body">
                     <form method="POST" class="needs-validation" novalidate>
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle"></i>
-                            <strong>Usuario:</strong> {{ user.username }} <br>
-                            <strong>ID:</strong> {{ user.id }}
+                            <strong>{{ _('Username:') }}</strong> {{ user.username }} <br>
+                            <strong>{{ _('ID:') }}</strong> {{ user.id }}
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label for="nombre_completo" class="form-label">Nombre Completo</label>
+                                <label for="nombre_completo" class="form-label">{{ _('Full Name') }}</label>
                                 <input type="text" class="form-control" id="nombre_completo" name="nombre_completo"
                                        value="{{ user.nombre_completo }}" required>
                                 <div class="invalid-feedback">
-                                    Por favor ingresa el nombre completo
+                                    {{ _('Please enter the full name') }}
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -41,33 +41,33 @@
                                 <input type="email" class="form-control" id="email" name="email"
                                        value="{{ user.email }}" required>
                                 <div class="invalid-feedback">
-                                    Por favor ingresa un email válido
+                                    {{ _('Please enter a valid email address') }}
                                 </div>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="rol" class="form-label">Rol</label>
+                            <label for="rol" class="form-label">{{ _('Role') }}</label>
                             <select class="form-select" id="rol" name="rol" required>
-                                <option value="">Selecciona un rol</option>
-                                <option value="empleado" {% if user.rol == 'empleado' %}selected{% endif %}>Empleado</option>
-                                <option value="rrhh" {% if user.rol == 'rrhh' %}selected{% endif %}>Recursos Humanos</option>
-                                <option value="soporte" {% if user.rol == 'soporte' %}selected{% endif %}>Soporte</option>
-                                <option value="admin" {% if user.rol == 'admin' %}selected{% endif %}>Administrador</option>
+                                <option value="">{{ _('Select a role') }}</option>
+                                <option value="empleado" {% if user.rol == 'empleado' %}selected{% endif %}>{{ _('Employee') }}</option>
+                                <option value="rrhh" {% if user.rol == 'rrhh' %}selected{% endif %}>{{ _('Human Resources') }}</option>
+                                <option value="soporte" {% if user.rol == 'soporte' %}selected{% endif %}>{{ _('Support') }}</option>
+                                <option value="admin" {% if user.rol == 'admin' %}selected{% endif %}>{{ _('Admin') }}</option>
                             </select>
                             <div class="invalid-feedback">
-                                Por favor selecciona un rol
+                                {{ _('Please select a role') }}
                             </div>
                         </div>
 
                         <hr>
-                        <h6 class="mb-3">Información del Empleado</h6>
+                        <h6 class="mb-3">{{ _('Employee Information') }}</h6>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label for="departamento_id" class="form-label">Departamento</label>
+                                <label for="departamento_id" class="form-label">{{ _('Department') }}</label>
                                 <select class="form-select" id="departamento_id" name="departamento_id" required>
-                                    <option value="">Selecciona un departamento</option>
+                                    <option value="">{{ _('Select a department') }}</option>
                                     {% if departments %}
                                         {% for dept in departments %}
                                         <option value="{{ dept.id }}" {% if employee and employee.departamento_id == dept.id %}selected{% endif %}>
@@ -75,71 +75,71 @@
                                         </option>
                                         {% endfor %}
                                     {% else %}
-                                        <option value="1" {% if employee and employee.departamento_id == 1 %}selected{% endif %}>Tecnología</option>
-                                        <option value="2" {% if employee and employee.departamento_id == 2 %}selected{% endif %}>Recursos Humanos</option>
-                                        <option value="3" {% if employee and employee.departamento_id == 3 %}selected{% endif %}>Administración</option>
-                                        <option value="4" {% if employee and employee.departamento_id == 4 %}selected{% endif %}>Operaciones</option>
-                                        <option value="5" {% if employee and employee.departamento_id == 5 %}selected{% endif %}>Dirección</option>
+                                        <option value="1" {% if employee and employee.departamento_id == 1 %}selected{% endif %}>{{ _('Technology') }}</option>
+                                        <option value="2" {% if employee and employee.departamento_id == 2 %}selected{% endif %}>{{ _('Human Resources') }}</option>
+                                        <option value="3" {% if employee and employee.departamento_id == 3 %}selected{% endif %}>{{ _('Administration') }}</option>
+                                        <option value="4" {% if employee and employee.departamento_id == 4 %}selected{% endif %}>{{ _('Operations') }}</option>
+                                        <option value="5" {% if employee and employee.departamento_id == 5 %}selected{% endif %}>{{ _('Management') }}</option>
                                     {% endif %}
                                 </select>
                                 <div class="invalid-feedback">
-                                    Por favor selecciona un departamento
+                                    {{ _('Please select a department') }}
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="cargo" class="form-label">Cargo</label>
+                                <label for="cargo" class="form-label">{{ _('Job Title') }}</label>
                                 <input type="text" class="form-control" id="cargo" name="cargo"
                                        value="{% if employee %}{{ employee.cargo }}{% endif %}"
-                                       placeholder="Ej: Desarrollador, Contador, etc." required>
+                                       placeholder="{{ _('E.g., Developer, Accountant') }}" required>
                                 <div class="invalid-feedback">
-                                    Por favor ingresa un cargo
+                                    {{ _('Please enter a job title') }}
                                 </div>
                             </div>
                         </div>
 
                         <hr>
 
-                        <h6 class="mb-3">Cambiar Contraseña (Opcional)</h6>
-                        <p class="text-muted"><small>Deja estos campos vacíos si no deseas cambiar la contraseña</small></p>
+                        <h6 class="mb-3">{{ _('Change Password (Optional)') }}</h6>
+                        <p class="text-muted"><small>{{ _('Leave these fields blank to keep the current password') }}</small></p>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label for="new_password" class="form-label">Nueva Contraseña</label>
+                                <label for="new_password" class="form-label">{{ _('New Password') }}</label>
                                 <div class="input-group">
                                     <input type="password" class="form-control" id="new_password" name="new_password"
-                                           minlength="6" autocomplete="new-password">
+                                           minlength="8" autocomplete="new-password">
                                     <button class="btn btn-outline-secondary" type="button" id="togglePassword">
                                         <i class="bi bi-eye" id="eyeIcon"></i>
                                     </button>
                                 </div>
-                                <small class="text-muted">Mínimo 8 caracteres (mayúscula, minúscula, número).
-                                    <a href="#" id="generatePassword" class="text-primary">Generar contraseña segura</a>
+                                <small class="text-muted">{{ _('At least 8 characters (uppercase, lowercase, and a number).') }}
+                                    <a href="#" id="generatePassword" class="text-primary">{{ _('Generate a strong password') }}</a>
                                 </small>
                                 <div class="invalid-feedback">
-                                    La contraseña debe tener al menos 6 caracteres
+                                    {{ _('The password must be at least 8 characters long') }}
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="confirm_password" class="form-label">Confirmar Contraseña</label>
+                                <label for="confirm_password" class="form-label">{{ _('Confirm Password') }}</label>
                                 <input type="password" class="form-control" id="confirm_password" name="confirm_password"
-                                       minlength="6" autocomplete="new-password">
+                                       minlength="8" autocomplete="new-password">
                                 <div class="invalid-feedback">
-                                    Las contraseñas deben coincidir
+                                    {{ _('The passwords must match') }}
                                 </div>
                             </div>
                         </div>
 
                         <div class="alert alert-warning">
                             <i class="bi bi-exclamation-triangle"></i>
-                            <strong>Atención:</strong> Los cambios se aplicarán inmediatamente al guardar.
+                            <strong>{{ _('Attention:') }}</strong> {{ _('Changes take effect as soon as you save.') }}
                         </div>
 
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="bi bi-save"></i> Guardar Cambios
+                                <i class="bi bi-save"></i> {{ _('Save Changes') }}
                             </button>
                             <a href="{{ url_for('auth.users_list') }}" class="btn btn-outline-secondary">
-                                Cancelar
+                                {{ _('Cancel') }}
                             </a>
                         </div>
                     </form>
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function() {
         confirmPassword.dispatchEvent(new Event('input'));
 
         // Notificar al usuario
-        alert('Contraseña generada: ' + generatedPassword + '\n\nAsegúrate de guardarla o enviarla al usuario.');
+        alert(AIntranet.t('passwordGenerated', {password: generatedPassword}));
     });
 
     // Mostrar/ocultar contraseña
@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
     confirmPassword.addEventListener('input', function() {
         if (newPassword.value || confirmPassword.value) {
             if (newPassword.value !== confirmPassword.value) {
-                confirmPassword.setCustomValidity('Las contraseñas no coinciden');
+                confirmPassword.setCustomValidity(AIntranet.t('passwordMismatch'));
             } else {
                 confirmPassword.setCustomValidity('');
             }
@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', function() {
     newPassword.addEventListener('input', function() {
         if (confirmPassword.value !== '') {
             if (newPassword.value !== confirmPassword.value) {
-                confirmPassword.setCustomValidity('Las contraseñas no coinciden');
+                confirmPassword.setCustomValidity(AIntranet.t('passwordMismatch'));
             } else {
                 confirmPassword.setCustomValidity('');
             }
@@ -247,7 +247,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (newPassword.value && newPassword.value !== confirmPassword.value) {
             event.preventDefault();
             event.stopPropagation();
-            confirmPassword.setCustomValidity('Las contraseñas no coinciden');
+            confirmPassword.setCustomValidity(AIntranet.t('passwordMismatch'));
         }
 
         if (!form.checkValidity()) {

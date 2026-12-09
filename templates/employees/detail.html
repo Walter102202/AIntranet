@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}{{ employee.nombre }} {{ employee.apellido }} - Directorio{% endblock %}
+{% block title %}{{ employee.nombre }} {{ employee.apellido }} {{ _('- Directory') }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="row">
         <div class="col-12 mb-3">
             <a href="{{ url_for('employees.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Volver al directorio
+                <i class="bi bi-arrow-left"></i> {{ _('Back to the directory') }}
             </a>
         </div>
     </div>
@@ -26,9 +26,9 @@
                     </div>
                     {% endif %}
                     <h3>{{ employee.nombre }} {{ employee.apellido }}</h3>
-                    <p class="text-muted">{{ employee.cargo or 'Sin cargo asignado' }}</p>
+                    <p class="text-muted">{{ employee.cargo or _('No job title assigned') }}</p>
                     <p class="mb-0">
-                        <span class="badge bg-primary">{{ employee.departamento_nombre or 'Sin departamento' }}</span>
+                        <span class="badge bg-primary">{{ employee.departamento_nombre or _('No department') }}</span>
                     </p>
                 </div>
             </div>
@@ -37,11 +37,11 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-person-lines-fill"></i> Información de Contacto</h5>
+                    <h5 class="mb-0"><i class="bi bi-person-lines-fill"></i> {{ _('Contact Information') }}</h5>
                 </div>
                 <div class="card-body">
                     <div class="row mb-3">
-                        <div class="col-sm-4"><strong>Email:</strong></div>
+                        <div class="col-sm-4"><strong>{{ _('Email:') }}</strong></div>
                         <div class="col-sm-8">
                             <a href="mailto:{{ employee.email }}">{{ employee.email }}</a>
                         </div>
@@ -49,26 +49,26 @@
 
                     {% if employee.telefono %}
                     <div class="row mb-3">
-                        <div class="col-sm-4"><strong>Teléfono:</strong></div>
+                        <div class="col-sm-4"><strong>{{ _('Phone:') }}</strong></div>
                         <div class="col-sm-8">{{ employee.telefono }}</div>
                     </div>
                     {% endif %}
 
                     {% if employee.extension %}
                     <div class="row mb-3">
-                        <div class="col-sm-4"><strong>Extensión:</strong></div>
+                        <div class="col-sm-4"><strong>{{ _('Extension:') }}</strong></div>
                         <div class="col-sm-8">{{ employee.extension }}</div>
                     </div>
                     {% endif %}
 
                     <div class="row mb-3">
-                        <div class="col-sm-4"><strong>Departamento:</strong></div>
-                        <div class="col-sm-8">{{ employee.departamento_nombre or 'No asignado' }}</div>
+                        <div class="col-sm-4"><strong>{{ _('Department:') }}</strong></div>
+                        <div class="col-sm-8">{{ employee.departamento_nombre or _('Not assigned') }}</div>
                     </div>
 
                     {% if employee.fecha_ingreso %}
                     <div class="row mb-3">
-                        <div class="col-sm-4"><strong>Fecha de ingreso:</strong></div>
+                        <div class="col-sm-4"><strong>{{ _('Start Date:') }}</strong></div>
                         <div class="col-sm-8">{{ employee.fecha_ingreso.strftime('%d/%m/%Y') }}</div>
                     </div>
                     {% endif %}

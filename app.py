@@ -9,13 +9,15 @@ from dotenv import load_dotenv
 # Cargar variables de entorno desde .env
 load_dotenv()
 
-from flask import Flask, render_template, redirect, url_for, session, request, jsonify
-from flask_wtf.csrf import CSRFProtect
+from flask import Flask, render_template, redirect, url_for, session, request, jsonify, flash
+from flask_babel import gettext as _
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from config import Config
 from models import Employee, Announcement, Ticket, Vacation, Document
 from database import execute_query
+from i18n import init_i18n
 
 # Configurar logging
 logging.basicConfig(
@@ -40,13 +42,10 @@ from modules.kpis import kpis_bp
 app = Flask(__name__)
 app.config.from_object(Config)
 app.secret_key = Config.SECRET_KEY
+init_i18n(app)
 
 # Inicializar protección CSRF
 csrf = CSRFProtect(app)
-
-# Eximir endpoints JSON/API de CSRF (usan autenticación por sesión, no formularios)
-csrf.exempt(chatbot_bp)
-csrf.exempt('cobranzas.api_ml_comparar_modelos')
 
 # Inicializar rate limiting
 limiter = Limiter(
@@ -57,7 +56,7 @@ limiter = Limiter(
 )
 
 # Límites específicos para rutas sensibles
-limiter.limit("5 per minute")(auth_bp)  # Login y autenticación
+limiter.limit("5 per minute", methods=["POST"])(auth_bp)  # Sign-in attempts and other auth form posts, not page views
 limiter.limit("30 per minute")(chatbot_bp)  # Chatbot API
 
 # Registrar blueprints
@@ -161,9 +160,17 @@ def not_found(error):
 def ratelimit_handler(e):
     """Límite de peticiones excedido"""
     if request.path.startswith('/chatbot/') or request.path.startswith('/cobranzas/api/'):
-        return jsonify({'success': False, 'error': 'Demasiadas peticiones. Intenta de nuevo en unos minutos.'}), 429
-    flash('Has excedido el límite de peticiones. Intenta de nuevo en unos minutos.', 'warning')
+        return jsonify({'success': False, 'error': _('Too many requests. Try again in a few minutes.')}), 429
+    flash(_('You have exceeded the request limit. Try again in a few minutes.'), 'warning')
     return redirect(url_for('auth.login')), 429
+
+
+@app.errorhandler(CSRFError)
+def csrf_error(e):
+    """Missing or stale CSRF token: JSON for the chat and the APIs, the default page elsewhere."""
+    if request.path.startswith('/chatbot/') or request.path.startswith('/cobranzas/api/'):
+        return jsonify({'success': False, 'error': _('Your session expired. Reload the page and try again.')}), 400
+    return e
 
 
 @app.errorhandler(500)
@@ -198,14 +205,13 @@ if __name__ == '__main__':
         os.makedirs(Config.UPLOAD_FOLDER)
 
     print("\n" + "="*50)
-    print("PORTAL DE INTRANET CORPORATIVO")
+    print("AINTRANET")
     print("="*50)
-    print(f"\nModo: {'DESARROLLO' if Config.DEBUG else 'PRODUCCION'}")
-    print("\nServidor iniciado en: http://127.0.0.1:5000")
-    print("\nNOTA: Asegúrate de ejecutar 'python init_db.py' primero")
-    print("      para inicializar la base de datos.")
-    print("\nLas credenciales de acceso están en tu archivo .env")
+    print(f"\nMode: {'development' if Config.DEBUG else 'production'}")
+    print("\nServer: http://127.0.0.1:5000")
+    print("\nFirst run? Load the schema and demo data with:")
+    print("      python -m scripts.bootstrap")
     print("="*50 + "\n")
 
-    host = '0.0.0.0' if Config.DEBUG else '127.0.0.1'
+    host = os.environ.get('APP_HOST') or '127.0.0.1'
     app.run(debug=Config.DEBUG, host=host, port=5000)

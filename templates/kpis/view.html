@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ report.titulo }} - KPIs{% endblock %}
+{% block title %}{{ report.titulo }} {{ _('- KPIs') }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -50,7 +50,7 @@
         <div class="d-flex justify-content-between align-items-start">
             <div>
                 <a href="{{ url_for('kpis.index') }}" class="btn btn-light btn-sm mb-3">
-                    <i class="bi bi-arrow-left"></i> Volver a Reportes
+                    <i class="bi bi-arrow-left"></i> {{ _('Back to Reports') }}
                 </a>
                 <h2 class="mb-2">
                     <i class="bi bi-graph-up"></i> {{ report.titulo }}
@@ -60,13 +60,13 @@
                 {% endif %}
             </div>
             <div class="text-end">
-                <span class="badge bg-white text-dark mb-2 d-block">{{ report.categoria }}</span>
+                <span class="badge bg-white text-dark mb-2 d-block">{{ report.categoria|label }}</span>
                 <button class="btn btn-outline-light btn-sm" onclick="toggleFullscreen()">
-                    <i class="bi bi-arrows-fullscreen"></i> Pantalla Completa
+                    <i class="bi bi-arrows-fullscreen"></i> {{ _('Full Screen') }}
                 </button>
                 {% if session.get('rol') == 'admin' %}
                 <a href="{{ url_for('kpis.edit', report_id=report.id) }}" class="btn btn-outline-light btn-sm">
-                    <i class="bi bi-pencil"></i> Editar
+                    <i class="bi bi-pencil"></i> {{ _('Edit') }}
                 </a>
                 {% endif %}
             </div>
@@ -78,9 +78,9 @@
         <!-- Indicador de carga -->
         <div class="powerbi-loading" id="loadingIndicator">
             <div class="spinner-border text-primary mb-3" role="status">
-                <span class="visually-hidden">Cargando...</span>
+                <span class="visually-hidden">{{ _('Loading...') }}</span>
             </div>
-            <p>Cargando reporte de Power BI...</p>
+            <p>{{ _('Loading Power BI report...') }}</p>
         </div>
 
         <!-- Iframe de Power BI con configuración correcta -->
@@ -101,12 +101,12 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-body">
-                    <h6 class="card-title"><i class="bi bi-info-circle"></i> Información del Reporte</h6>
+                    <h6 class="card-title"><i class="bi bi-info-circle"></i> {{ _('Report Information') }}</h6>
                     <ul class="list-unstyled mb-0">
-                        <li><strong>Categoría:</strong> {{ report.categoria }}</li>
-                        <li><strong>Creado:</strong> {{ report.fecha_creacion.strftime('%d/%m/%Y %H:%M') if report.fecha_creacion else 'N/A' }}</li>
+                        <li><strong>{{ _('Category:') }}</strong> {{ report.categoria|label }}</li>
+                        <li><strong>{{ _('Created:') }}</strong> {{ report.fecha_creacion.strftime('%d/%m/%Y %H:%M') if report.fecha_creacion else 'N/A' }}</li>
                         {% if report.creador_nombre %}
-                        <li><strong>Creado por:</strong> {{ report.creador_nombre }}</li>
+                        <li><strong>{{ _('Created by:') }}</strong> {{ report.creador_nombre }}</li>
                         {% endif %}
                     </ul>
                 </div>
@@ -115,15 +115,15 @@
         <div class="col-md-6">
             <div class="card">
                 <div class="card-body">
-                    <h6 class="card-title"><i class="bi bi-lightbulb"></i> Ayuda</h6>
+                    <h6 class="card-title"><i class="bi bi-lightbulb"></i> {{ _('Help') }}</h6>
                     <p class="small mb-0">
-                        Si el reporte no se carga correctamente:
+                        {{ _('If the report does not load:') }}
                     </p>
                     <ul class="small mb-0">
-                        <li>Verifica que la URL de embed sea correcta</li>
-                        <li>Asegúrate de tener permisos en Power BI</li>
-                        <li>Revisa la configuración de compartir del reporte</li>
-                        <li>Intenta recargar la página (F5)</li>
+                        <li>{{ _('Check that the embed URL is correct') }}</li>
+                        <li>{{ _('Make sure you have access in Power BI') }}</li>
+                        <li>{{ _("Check the report's sharing settings") }}</li>
+                        <li>{{ _('Try reloading the page (F5)') }}</li>
                     </ul>
                 </div>
             </div>
@@ -149,8 +149,8 @@ function showError() {
         loading.innerHTML = `
             <div class="text-danger">
                 <i class="bi bi-exclamation-triangle" style="font-size: 3rem;"></i>
-                <p class="mt-3">Error al cargar el reporte de Power BI</p>
-                <p class="small">Por favor, verifica la URL de embed o contacta al administrador</p>
+                <p class="mt-3">${AIntranet.t('powerBILoadError')}</p>
+                <p class="small">${AIntranet.t('powerBICheckUrl')}</p>
             </div>
         `;
     }
@@ -162,7 +162,7 @@ function toggleFullscreen() {
     if (!document.fullscreenElement) {
         container.requestFullscreen().catch(err => {
             console.error('Error al activar pantalla completa:', err);
-            alert('No se pudo activar la pantalla completa. Error: ' + err.message);
+            alert(AIntranet.t('fullscreenError', {error: err.message}));
         });
     } else {
         if (document.exitFullscreen) {
@@ -188,8 +188,8 @@ setTimeout(() => {
         loading.innerHTML = `
             <div class="text-warning">
                 <i class="bi bi-hourglass-split" style="font-size: 3rem;"></i>
-                <p class="mt-3">El reporte está tardando más de lo esperado</p>
-                <p class="small">Si no carga en unos segundos, verifica la URL de Power BI</p>
+                <p class="mt-3">${AIntranet.t('reportSlow')}</p>
+                <p class="small">${AIntranet.t('reportSlowHelp')}</p>
             </div>
         `;
     }

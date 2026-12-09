@@ -6,11 +6,16 @@ import json
 import logging
 from datetime import datetime, date
 from flask import Blueprint, request, jsonify, session
+from flask_babel import gettext as _
 from functools import wraps
+from config import Config
+from modules.chatbot.actions import ACTION_TOOLS, PendingAction, describe_action, pending_action_card
 from modules.chatbot.models import ChatbotSession, ChatbotMessage, ChatbotAction
 from modules.chatbot.llm_client import LLMClient, MockLLMClient
-from modules.chatbot.tools import ChatbotTools
+from modules.chatbot.permissions import can_use
+from modules.chatbot.tools import CREATE_USER_FIELDS, ChatbotTools
 from models import User
+from audit import log_action
 
 logger = logging.getLogger(__name__)
 
@@ -26,12 +31,29 @@ class DateTimeEncoder(json.JSONEncoder):
 chatbot_bp = Blueprint('chatbot', __name__, url_prefix='/chatbot')
 
 
+def prepare_tool_call(tool_call):
+    """Keep provider and database history valid without storing malformed argument text."""
+    function = tool_call['function']
+    try:
+        args = json.loads(function.get('arguments'))
+        if not isinstance(args, dict):
+            raise ValueError('Expected an object')
+        if function['name'] == 'create_user':
+            args = {key: args[key] for key in CREATE_USER_FIELDS if key in args}
+            if any(not isinstance(value, str) for value in args.values()):
+                raise ValueError('Expected string values for create_user')
+        encoded = json.dumps(args, allow_nan=False)
+    except (TypeError, ValueError, RecursionError):
+        args, encoded = None, '{}'
+    return {**tool_call, 'function': {**function, 'arguments': encoded}}, args
+
+
 def login_required(f):
     """Decorador para rutas que requieren autenticación"""
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            return jsonify({'error': 'No autenticado'}), 401
+            return jsonify({'error': _('Not signed in')}), 401
         return f(*args, **kwargs)
     return decorated_function
 
@@ -48,14 +70,14 @@ def chat():
         user_message = data.get('message', '').strip()
 
         if not user_message:
-            return jsonify({'error': 'Mensaje vacío'}), 400
+            return jsonify({'error': _('Empty message')}), 400
 
         # Obtener información del usuario actual
         user_id = session['user_id']
         user_info = User.get_by_id(user_id)
 
         if not user_info:
-            return jsonify({'error': 'Usuario no encontrado'}), 404
+            return jsonify({'error': _('User not found')}), 404
 
         # Obtener o crear sesión de chatbot
         chat_session = ChatbotSession.get_or_create_session(user_id)
@@ -70,7 +92,7 @@ def chat():
         # Obtener historial de conversación (últimos 100 mensajes)
         history = ChatbotMessage.get_conversation_history(chat_session['id'], limit=100)
 
-        # 🧹 Limpiar mensajes incompletos de la base de datos (si existen)
+        # Limpiar mensajes incompletos de la base de datos (si existen)
         # Esto mantiene la BD limpia automáticamente
         deleted_count = ChatbotMessage.cleanup_incomplete_tool_calls_from_db(chat_session['id'])
         if deleted_count > 0:
@@ -107,7 +129,7 @@ def chat():
             system_message=system_message
         )
 
-        # 🔧 LIMPIAR mensajes assistant con tool_calls incompletos
+        # Limpiar mensajes assistant con tool_calls incompletos
         # Esto previene errores cuando el usuario cambia de página durante una ejecución de herramientas
         cleaned_history = ChatbotMessage.clean_incomplete_tool_calls(formatted_history)
 
@@ -117,6 +139,13 @@ def chat():
             max_tokens=12000,  # Límite conservador para gpt-4o-mini
             keep_recent=20     # Mantener al menos 20 mensajes recientes
         )
+        # Do not replay legacy create_user arguments that may contain a password.
+        for message in messages:
+            if message.get('tool_calls'):
+                message['tool_calls'] = [
+                    prepare_tool_call(call)[0] if call['function']['name'] == 'create_user' else call
+                    for call in message['tool_calls']
+                ]
 
         # Validación final: asegurar que messages no esté vacío
         if not messages:
@@ -141,6 +170,7 @@ def chat():
         max_iterations = 5  # Límite de iteraciones para evitar loops infinitos
         iteration = 0
         assistant_response = None
+        pending_actions = []
 
         while iteration < max_iterations:
             iteration += 1
@@ -160,6 +190,9 @@ def chat():
                 assistant_response = content
                 break
 
+            prepared = [prepare_tool_call(call) for call in tool_calls]
+            tool_calls = [call for call, _args in prepared]
+
             # Agregar respuesta del asistente a los mensajes EN MEMORIA
             messages.append({
                 'role': 'assistant',
@@ -177,12 +210,32 @@ def chat():
 
             # Ejecutar herramientas llamadas
             tool_results = []
-            for tool_call in tool_calls:
+            for tool_call, tool_args in prepared:
                 tool_name = tool_call['function']['name']
-                tool_args = json.loads(tool_call['function']['arguments'])
 
-                # Ejecutar la herramienta
-                result = tools_manager.execute_tool(tool_name, tool_args)
+                awaiting_confirmation = False
+                if tool_args is None:
+                    result = {'success': False, 'error': 'Invalid tool arguments. Expected a JSON object.'}
+                    tool_args = {}
+                elif not can_use(user_info['rol'], tool_name, Config.POWERBI_ENABLED):
+                    result = {'success': False, 'error': _('You do not have permission to use this action.')}
+                elif tool_name in ACTION_TOOLS:
+                    summary = describe_action(tool_name, tool_args)
+                    action_id = PendingAction.create(chat_session['id'], user_id, tool_name, tool_args, summary)
+                    pending_actions.append(pending_action_card(action_id, tool_name, tool_args, summary))
+                    result = {
+                        'success': True,
+                        'status': 'awaiting_confirmation',
+                        'pending_action_id': action_id,
+                        'summary': summary,
+                        'note': 'The user must press Confirm. Do not say it is done.',
+                    }
+                    awaiting_confirmation = True
+                else:
+                    result = tools_manager.execute_tool(tool_name, tool_args)
+
+                audit_success = not awaiting_confirmation and result.get('success', False)
+                audit_error = 'awaiting confirmation' if awaiting_confirmation else result.get('error')
 
                 # Registrar la acción en la tabla de acciones
                 ChatbotAction.create(
@@ -190,9 +243,9 @@ def chat():
                     message_id=assistant_message_id,
                     action_type=tool_name,
                     action_params=tool_args,
-                    action_result=result.get('data') if result.get('success') else None,
-                    success=result.get('success', False),
-                    error_message=result.get('error')
+                    action_result=result.get('data') if audit_success else None,
+                    success=audit_success,
+                    error_message=audit_error
                 )
 
                 # Preparar resultado de la herramienta
@@ -205,7 +258,7 @@ def chat():
                     'content': tool_result_content
                 })
 
-                # ✅ GUARDAR mensaje de tipo 'tool' EN BASE DE DATOS
+                # Guardar mensaje de tipo 'tool' en base de datos
                 ChatbotMessage.create(
                     session_id=chat_session['id'],
                     role='tool',
@@ -218,7 +271,7 @@ def chat():
 
         # Si llegamos al límite de iteraciones sin respuesta
         if assistant_response is None:
-            assistant_response = "Lo siento, he tenido problemas para procesar tu solicitud. ¿Podrías reformular tu pregunta?"
+            assistant_response = _('Sorry, I had trouble processing your request. Could you rephrase your question?')
 
         # Guardar respuesta del asistente
         ChatbotMessage.create(
@@ -230,17 +283,94 @@ def chat():
         return jsonify({
             'success': True,
             'response': assistant_response,
-            'session_id': chat_session['session_key']
+            'session_id': chat_session['session_key'],
+            'pending_actions': pending_actions,
         })
 
-    except Exception as e:
-        import traceback
-        error_details = traceback.format_exc()
-        logger.error(f"Error en chatbot: {error_details}")
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500
+
+
+@chatbot_bp.post('/actions/<int:action_id>/confirm', defaults={'decision': 'confirmed'})
+@chatbot_bp.post('/actions/<int:action_id>/cancel', defaults={'decision': 'cancelled'})
+@login_required
+def decide_action(action_id, decision):
+    user_id = session['user_id']
+    try:
+        action = PendingAction.get(action_id)
+        if not action or action['user_id'] != user_id:
+            return jsonify(success=False, error=_('Action not found')), 404
+
+        user_info = User.get_by_id(user_id)
+        if not user_info or not user_info['activo']:
+            return jsonify(success=False, error=_('Action not found')), 404
+
+        if not PendingAction.claim(action_id, user_id, decision):
+            # The claim can lose a race or cross the expiry boundary after the first read.
+            PendingAction.expire(action_id)
+            current = PendingAction.get(action_id)
+            if not current:
+                return jsonify(success=False, error=_('Action not found')), 404
+            if current['status'] == 'expired':
+                return jsonify(success=False, error=_('This action expired. Ask again.')), 410
+            return jsonify(success=False, error=_('This action was already handled.')), 409
+
+        result = None
+        error = None
+        summary = action['summary']
+        if decision == 'cancelled':
+            message = _('Cancelled: %(summary)s', summary=summary)
+        else:
+            tool_name, tool_args = action['tool_name'], action['tool_args']
+            if tool_name == 'create_user':
+                tool_args = {key: tool_args[key] for key in CREATE_USER_FIELDS if key in tool_args}
+            dispatch = ChatbotTools(user_info).execute_tool(tool_name, tool_args)
+            # The dispatcher wraps tool results. A successful dispatch is not a successful write.
+            result = dispatch['data'] if dispatch.get('success') else dispatch
+            PendingAction.set_result(action_id, result)
+            if result['success']:
+                message = _('Done: %(summary)s', summary=summary)
+                if tool_name == 'create_user':
+                    message += ' ' + result['mensaje']
+            else:
+                error = result['error']
+                message = _('Could not complete: %(summary)s. %(error)s', summary=summary, error=error)
+
+        message_id = ChatbotMessage.create(action['session_id'], 'assistant', message)
+        # Same audit trail as the web app; chat logs can be cleared, this cannot.
+        if result is None:
+            log_action(f"chat_cancel_{action['tool_name']}", 'chatbot_pending_action', action_id)
+        else:
+            log_action(
+                f"chat_{action['tool_name']}", 'chatbot_pending_action', action_id,
+                # Only the fields the card showed and the user confirmed: extra model arguments stay out.
+                detalles={
+                    'shown': pending_action_card(action_id, action['tool_name'], tool_args, summary)['details'],
+                    'error': error,
+                },
+                resultado='exito' if result['success'] else 'error',
+            )
+        if result is not None:
+            ChatbotAction.create(
+                session_id=action['session_id'],
+                message_id=message_id,
+                action_type=action['tool_name'],
+                action_params=tool_args,
+                action_result=result,
+                success=result['success'],
+                error_message=error,
+            )
+        return jsonify(success=True, message=message, result=result)
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
+        return jsonify(
+            success=False,
+            error=_('Could not complete the assistant request. Please try again.'),
+        ), 500
 
 
 @chatbot_bp.route('/history', methods=['GET'])
@@ -256,10 +386,11 @@ def get_history():
         if not chat_session:
             return jsonify({
                 'success': True,
-                'messages': []
+                'messages': [],
+                'pending_actions': [],
             })
 
-        # 🧹 Limpiar mensajes incompletos de la base de datos (si existen)
+        # Limpiar mensajes incompletos de la base de datos (si existen)
         deleted_count = ChatbotMessage.cleanup_incomplete_tool_calls_from_db(chat_session['id'])
 
         # Obtener historial (recargar si se eliminaron mensajes)
@@ -279,13 +410,15 @@ def get_history():
         return jsonify({
             'success': True,
             'messages': messages,
-            'session_id': chat_session['session_key']
+            'session_id': chat_session['session_key'],
+            'pending_actions': PendingAction.open_for_session(chat_session['id']),
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500
 
 
@@ -308,14 +441,15 @@ def new_session():
 
         return jsonify({
             'success': True,
-            'message': 'Nueva sesión creada',
+            'message': _('New session created'),
             'session_id': new_chat_session['session_key']
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500
 
 
@@ -359,10 +493,11 @@ def status():
             }
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500
 
 
@@ -381,7 +516,7 @@ def session_summary():
                 'success': True,
                 'summary': {
                     'active': False,
-                    'message': 'No hay sesión activa'
+                    'message': _('There is no active session')
                 }
             })
 
@@ -430,10 +565,11 @@ def session_summary():
             }
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500
 
 
@@ -450,8 +586,10 @@ def clear_history():
         if not chat_session:
             return jsonify({
                 'success': False,
-                'error': 'No hay sesión activa'
+                'error': _('There is no active session')
             }), 404
+
+        PendingAction.cancel_for_session(chat_session['id'], user_id)
 
         # Eliminar todos los mensajes de la sesión
         from database import execute_query
@@ -463,14 +601,15 @@ def clear_history():
 
         return jsonify({
             'success': True,
-            'message': 'Historial de conversación limpiado exitosamente',
+            'message': _('Conversation history cleared successfully'),
             'session_id': chat_session['session_key']
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500
 
 
@@ -519,8 +658,9 @@ def session_stats():
             'sessions': sessions_data
         })
 
-    except Exception as e:
+    except Exception:
+        logger.exception("Assistant request failed (%s)", request.endpoint)
         return jsonify({
             'success': False,
-            'error': str(e)
+            'error': _('Could not complete the assistant request. Please try again.')
         }), 500

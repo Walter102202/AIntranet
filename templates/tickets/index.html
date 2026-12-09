@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Sistema de Tickets - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Ticket System - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1><i class="bi bi-ticket-perforated"></i> Sistema de Soporte</h1>
+            <h1><i class="bi bi-ticket-perforated"></i> {{ _('Support System') }}</h1>
         </div>
         <div class="col-md-4 text-end">
             <a href="{{ url_for('tickets.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Nuevo Ticket
+                <i class="bi bi-plus-circle"></i> {{ _('New Ticket') }}
             </a>
         </div>
     </div>
 
     <div class="card mb-4">
         <div class="card-header bg-info text-white">
-            <h5 class="mb-0"><i class="bi bi-person-lines-fill"></i> Mis Tickets</h5>
+            <h5 class="mb-0"><i class="bi bi-person-lines-fill"></i> {{ _('My Tickets') }}</h5>
         </div>
         <div class="card-body">
             {% if my_tickets %}
@@ -26,12 +26,12 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Título</th>
-                            <th>Categoría</th>
-                            <th>Prioridad</th>
-                            <th>Estado</th>
-                            <th>Fecha</th>
-                            <th>Acciones</th>
+                            <th>{{ _('Title') }}</th>
+                            <th>{{ _('Category') }}</th>
+                            <th>{{ _('Priority') }}</th>
+                            <th>{{ _('Status') }}</th>
+                            <th>{{ _('Date') }}</th>
+                            <th>{{ _('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -39,7 +39,7 @@
                         <tr class="priority-{{ ticket.prioridad }}">
                             <td><strong>#{{ ticket.id }}</strong></td>
                             <td>{{ ticket.titulo }}</td>
-                            <td><span class="badge bg-secondary">{{ ticket.categoria }}</span></td>
+                            <td><span class="badge bg-secondary">{{ ticket.categoria|label }}</span></td>
                             <td>
                                 <span class="badge
                                     {% if ticket.prioridad == 'urgente' %}bg-danger
@@ -47,7 +47,7 @@
                                     {% elif ticket.prioridad == 'media' %}bg-info
                                     {% else %}bg-secondary
                                     {% endif %}">
-                                    {{ ticket.prioridad }}
+                                    {{ ticket.prioridad|label }}
                                 </span>
                             </td>
                             <td>
@@ -57,13 +57,13 @@
                                     {% elif ticket.estado == 'cerrado' %}bg-secondary
                                     {% else %}bg-warning
                                     {% endif %}">
-                                    {{ ticket.estado }}
+                                    {{ ticket.estado|label }}
                                 </span>
                             </td>
                             <td>{{ ticket.fecha_creacion.strftime('%d/%m/%Y') }}</td>
                             <td>
                                 <a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-eye"></i> Ver
+                                    <i class="bi bi-eye"></i> {{ _('View') }}
                                 </a>
                             </td>
                         </tr>
@@ -72,7 +72,7 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-muted mb-0">No tienes tickets registrados.</p>
+            <p class="text-muted mb-0">{{ _('You have no tickets.') }}</p>
             {% endif %}
         </div>
     </div>
@@ -80,7 +80,7 @@
     {% if session.get('rol') in ['admin', 'soporte'] %}
     <div class="card">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="bi bi-list-check"></i> Todos los Tickets (Admin/Soporte)</h5>
+            <h5 class="mb-0"><i class="bi bi-list-check"></i> {{ _('All Tickets (Admin/Support)') }}</h5>
         </div>
         <div class="card-body">
             {% if all_tickets %}
@@ -89,14 +89,14 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Título</th>
-                            <th>Solicitante</th>
-                            <th>Categoría</th>
-                            <th>Prioridad</th>
-                            <th>Estado</th>
-                            <th>Asignado a</th>
-                            <th>Fecha</th>
-                            <th>Acciones</th>
+                            <th>{{ _('Title') }}</th>
+                            <th>{{ _('Requester') }}</th>
+                            <th>{{ _('Category') }}</th>
+                            <th>{{ _('Priority') }}</th>
+                            <th>{{ _('Status') }}</th>
+                            <th>{{ _('Assigned to') }}</th>
+                            <th>{{ _('Date') }}</th>
+                            <th>{{ _('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -105,7 +105,7 @@
                             <td><strong>#{{ ticket.id }}</strong></td>
                             <td>{{ ticket.titulo }}</td>
                             <td>{{ ticket.solicitante_nombre }}</td>
-                            <td><span class="badge bg-secondary">{{ ticket.categoria }}</span></td>
+                            <td><span class="badge bg-secondary">{{ ticket.categoria|label }}</span></td>
                             <td>
                                 <span class="badge
                                     {% if ticket.prioridad == 'urgente' %}bg-danger
@@ -113,7 +113,7 @@
                                     {% elif ticket.prioridad == 'media' %}bg-info
                                     {% else %}bg-secondary
                                     {% endif %}">
-                                    {{ ticket.prioridad }}
+                                    {{ ticket.prioridad|label }}
                                 </span>
                             </td>
                             <td>
@@ -123,14 +123,14 @@
                                     {% elif ticket.estado == 'cerrado' %}bg-secondary
                                     {% else %}bg-warning
                                     {% endif %}">
-                                    {{ ticket.estado }}
+                                    {{ ticket.estado|label }}
                                 </span>
                             </td>
-                            <td>{{ ticket.asignado_nombre or 'Sin asignar' }}</td>
+                            <td>{{ ticket.asignado_nombre or _('Unassigned') }}</td>
                             <td>{{ ticket.fecha_creacion.strftime('%d/%m/%Y') }}</td>
                             <td>
                                 <a href="{{ url_for('tickets.detail', ticket_id=ticket.id) }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-eye"></i> Ver
+                                    <i class="bi bi-eye"></i> {{ _('View') }}
                                 </a>
                             </td>
                         </tr>
@@ -139,7 +139,7 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-muted mb-0">No hay tickets en el sistema.</p>
+            <p class="text-muted mb-0">{{ _('There are no tickets in the system.') }}</p>
             {% endif %}
         </div>
     </div>

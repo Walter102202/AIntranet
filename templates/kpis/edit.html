@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Editar Reporte - {{ report.titulo }}{% endblock %}
+{% block title %}{{ _('Edit Report -') }} {{ report.titulo }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -28,7 +28,7 @@
         <div class="col-lg-9">
             <div class="card shadow">
                 <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="bi bi-pencil"></i> Editar Reporte Power BI</h4>
+                    <h4 class="mb-0"><i class="bi bi-pencil"></i> {{ _('Edit Power BI Report') }}</h4>
                 </div>
                 <div class="card-body">
                     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -36,7 +36,7 @@
                             {% for category, message in messages %}
                             <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                                 {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Dismiss') }}"></button>
                             </div>
                             {% endfor %}
                         {% endif %}
@@ -45,57 +45,57 @@
                     <form method="POST" id="reportForm">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="mb-3">
-                            <label for="titulo" class="form-label fw-bold">Título del Reporte *</label>
+                            <label for="titulo" class="form-label fw-bold">{{ _('Report Title *') }}</label>
                             <input type="text" class="form-control" id="titulo" name="titulo"
                                    value="{{ report.titulo }}" required>
                         </div>
 
                         <div class="mb-3">
-                            <label for="descripcion" class="form-label fw-bold">Descripción</label>
+                            <label for="descripcion" class="form-label fw-bold">{{ _('Description') }}</label>
                             <textarea class="form-control" id="descripcion" name="descripcion" rows="3">{{ report.descripcion or '' }}</textarea>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">URL Actual de Power BI</label>
+                            <label class="form-label fw-bold">{{ _('Current Power BI URL') }}</label>
                             <div class="current-url-display">
-                                <small class="text-muted">URL guardada:</small><br>
+                                <small class="text-muted">{{ _('Saved URL:') }}</small><br>
                                 {{ report.embed_url }}
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="embed_code" class="form-label fw-bold">
-                                Actualizar Código de Power BI
-                                <span class="badge bg-info ms-2">Opcional - deja vacío para no cambiar</span>
+                                {{ _('Update Power BI Code') }}
+                                <span class="badge bg-info ms-2">{{ _('Optional - leave blank to keep the current URL') }}</span>
                             </label>
                             <textarea class="form-control font-monospace" id="embed_code" rows="5"
-                                      placeholder="Solo pega aquí si quieres cambiar la URL del reporte..."></textarea>
+                                      placeholder="{{ _('Paste here only if you want to change the report URL...') }}"></textarea>
                             <input type="hidden" id="embed_url" name="embed_url" value="{{ report.embed_url }}">
 
                             <div id="urlExtracted" class="alert alert-success-custom mt-2" style="display:none;">
-                                <i class="bi bi-check-circle-fill"></i> <strong>Nueva URL detectada:</strong>
+                                <i class="bi bi-check-circle-fill"></i> <strong>{{ _('New URL detected:') }}</strong>
                                 <div class="small mt-1" id="extractedUrlPreview"></div>
                             </div>
 
                             <div class="form-text">
                                 <i class="bi bi-lightbulb"></i>
-                                <strong>Acepta ambos formatos:</strong>
+                                <strong>{{ _('Both formats are accepted:') }}</strong>
                                 <ul class="small mb-0 mt-1">
-                                    <li>URL directa: <code>https://app.powerbi.com/view?r=...</code></li>
-                                    <li>Código iframe completo: <code>&lt;iframe title="..."...&gt;&lt;/iframe&gt;</code></li>
+                                    <li>{{ _('Direct URL:') }} <code>{{ _('https://app.powerbi.com/view?r=...') }}</code></li>
+                                    <li>{{ _('Full iframe code:') }} <code>{{ _('<iframe title="..."...></iframe>') }}</code></li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="categoria" class="form-label fw-bold">Categoría</label>
+                            <label for="categoria" class="form-label fw-bold">{{ _('Category') }}</label>
                             <select class="form-select" id="categoria" name="categoria">
-                                <option value="general" {{ 'selected' if report.categoria == 'general' }}>General</option>
-                                <option value="ventas" {{ 'selected' if report.categoria == 'ventas' }}>Ventas</option>
-                                <option value="finanzas" {{ 'selected' if report.categoria == 'finanzas' }}>Finanzas</option>
-                                <option value="operaciones" {{ 'selected' if report.categoria == 'operaciones' }}>Operaciones</option>
-                                <option value="rrhh" {{ 'selected' if report.categoria == 'rrhh' }}>Recursos Humanos</option>
-                                <option value="marketing" {{ 'selected' if report.categoria == 'marketing' }}>Marketing</option>
+                                <option value="general" {{ 'selected' if report.categoria == 'general' }}>{{ 'general'|label }}</option>
+                                <option value="ventas" {{ 'selected' if report.categoria == 'ventas' }}>{{ 'ventas'|label }}</option>
+                                <option value="finanzas" {{ 'selected' if report.categoria == 'finanzas' }}>{{ 'finanzas'|label }}</option>
+                                <option value="operaciones" {{ 'selected' if report.categoria == 'operaciones' }}>{{ 'operaciones'|label }}</option>
+                                <option value="rrhh" {{ 'selected' if report.categoria == 'rrhh' }}>{{ _('Human Resources') }}</option>
+                                <option value="marketing" {{ 'selected' if report.categoria == 'marketing' }}>{{ 'marketing'|label }}</option>
                             </select>
                         </div>
 
@@ -104,22 +104,22 @@
                                 <input type="checkbox" class="form-check-input" id="activo" name="activo"
                                        {{ 'checked' if report.activo }} style="width: 3em; height: 1.5em;">
                                 <label class="form-check-label fw-bold ms-2" for="activo">
-                                    Reporte Activo
-                                    <small class="text-muted d-block">Los reportes inactivos no se muestran en la lista</small>
+                                    {{ _('Active Report') }}
+                                    <small class="text-muted d-block">{{ _('Inactive reports do not appear in the list') }}</small>
                                 </label>
                             </div>
                         </div>
 
                         <div class="d-flex justify-content-between">
                             <a href="{{ url_for('kpis.index') }}" class="btn btn-secondary">
-                                <i class="bi bi-x-circle"></i> Cancelar
+                                <i class="bi bi-x-circle"></i> {{ _('Cancel') }}
                             </a>
                             <div>
                                 <a href="{{ url_for('kpis.view', report_id=report.id) }}" class="btn btn-outline-primary me-2">
-                                    <i class="bi bi-eye"></i> Vista Previa
+                                    <i class="bi bi-eye"></i> {{ _('Preview') }}
                                 </a>
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-save"></i> Actualizar Reporte
+                                    <i class="bi bi-save"></i> {{ _('Update Report') }}
                                 </button>
                             </div>
                         </div>
@@ -140,7 +140,7 @@ function validatePowerBICode() {
     const urlExtracted = document.getElementById('urlExtracted');
     const extractedUrlPreview = document.getElementById('extractedUrlPreview');
     const hiddenInput = document.getElementById('embed_url');
-    const originalUrl = "{{ report.embed_url }}";
+    const originalUrl = {{ report.embed_url|tojson }};
 
     let extractedUrl = null;
 
@@ -211,7 +211,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
     // Validar que el título no esté vacío
     if (!titulo) {
         e.preventDefault();
-        alert('Por favor, ingresa un título para el reporte');
+        alert(AIntranet.t('reportTitleRequired'));
         document.getElementById('titulo').focus();
         return false;
     }
@@ -219,7 +219,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
     // Validar que la URL de Power BI sea válida
     if (!embedUrl || !embedUrl.includes('powerbi.com')) {
         e.preventDefault();
-        alert('La URL de Power BI no es válida');
+        alert(AIntranet.t('invalidPowerBIUrl'));
         document.getElementById('embed_code').focus();
         return false;
     }

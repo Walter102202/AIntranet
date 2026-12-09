@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Anuncios y Noticias - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Announcements and News - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1><i class="bi bi-megaphone"></i> Anuncios y Noticias</h1>
+            <h1><i class="bi bi-megaphone"></i> {{ _('Announcements and News') }}</h1>
         </div>
         <div class="col-md-4 text-end">
             {% if session.get('rol') == 'admin' %}
             <a href="{{ url_for('announcements.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Nuevo Anuncio
+                <i class="bi bi-plus-circle"></i> {{ _('New Announcement') }}
             </a>
             {% endif %}
         </div>
@@ -48,14 +48,14 @@
                             {% elif announcement.tipo == 'comunicado' %}bg-primary
                             {% else %}bg-secondary
                             {% endif %}">
-                            {{ announcement.tipo }}
+                            {{ announcement.tipo|label }}
                         </span>
                         <span class="badge
                             {% if announcement.prioridad == 'alta' %}bg-danger
                             {% elif announcement.prioridad == 'media' %}bg-warning
                             {% else %}bg-secondary
                             {% endif %}">
-                            Prioridad: {{ announcement.prioridad }}
+                            {{ _('Priority:') }} {{ announcement.prioridad|label }}
                         </span>
                     </div>
                 </div>
@@ -72,9 +72,9 @@
                     </div>
                     <div class="col-md-6 text-end">
                         <small class="text-muted">
-                            <i class="bi bi-eye"></i> {{ announcement.vistas }} vistas
+                            <i class="bi bi-eye"></i> {{ announcement.vistas }} {{ _('views') }}
                             {% if announcement.fecha_expiracion %}
-                            | <i class="bi bi-clock"></i> Expira: {{ announcement.fecha_expiracion.strftime('%d/%m/%Y') }}
+                            | <i class="bi bi-clock"></i> {{ _('Expires:') }} {{ announcement.fecha_expiracion.strftime('%d/%m/%Y') }}
                             {% endif %}
                         </small>
                     </div>
@@ -84,7 +84,7 @@
         {% endfor %}
     {% else %}
     <div class="alert alert-info">
-        <i class="bi bi-info-circle"></i> No hay anuncios disponibles en este momento.
+        <i class="bi bi-info-circle"></i> {{ _('There are no announcements at the moment.') }}
     </div>
     {% endif %}
 </div>

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Detalle de Cliente - {{ cliente.razon_social }} - Portal Intranet{% endblock %}
+{% block title %}{{ _('Customer Details -') }} {{ cliente.razon_social }} {{ _('- Company Intranet') }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -60,11 +60,11 @@
 {% block content %}
 <div class="container-fluid mt-4">
     <!-- Breadcrumb y Título -->
-    <nav aria-label="breadcrumb">
+    <nav aria-label="{{ _('Breadcrumb') }}">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
                 <a href="{{ url_for('cobranzas.index') }}">
-                    <i class="bi bi-cash-stack"></i> Cobranzas
+                    <i class="bi bi-cash-stack"></i> {{ _('Collections') }}
                 </a>
             </li>
             <li class="breadcrumb-item active" aria-current="page">{{ cliente.razon_social }}</li>
@@ -76,11 +76,11 @@
             <h2>
                 <i class="bi bi-building"></i> {{ cliente.razon_social }}
             </h2>
-            <p class="text-muted">Código: {{ cliente.codigo }} | RFC: {{ cliente.rfc or 'N/A' }}</p>
+            <p class="text-muted">{{ _('Code:') }} {{ cliente.codigo }} {{ _('| RFC:') }} {{ cliente.rfc or 'N/A' }}</p>
         </div>
         <div class="col-auto">
             <a href="{{ url_for('cobranzas.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Volver
+                <i class="bi bi-arrow-left"></i> {{ _('Back') }}
             </a>
         </div>
     </div>
@@ -90,27 +90,27 @@
         <div class="col-md-8">
             <div class="card info-card">
                 <div class="card-header bg-primary text-white">
-                    <i class="bi bi-info-circle"></i> Información del Cliente
+                    <i class="bi bi-info-circle"></i> {{ _('Customer Information') }}
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <p><strong>Razón Social:</strong> {{ cliente.razon_social }}</p>
-                            <p><strong>Código:</strong> {{ cliente.codigo }}</p>
-                            <p><strong>RFC:</strong> {{ cliente.rfc or 'N/A' }}</p>
-                            <p><strong>Email:</strong> {{ cliente.email or 'N/A' }}</p>
+                            <p><strong>{{ _('Legal Name:') }}</strong> {{ cliente.razon_social }}</p>
+                            <p><strong>{{ _('Code:') }}</strong> {{ cliente.codigo }}</p>
+                            <p><strong>{{ _('RFC:') }}</strong> {{ cliente.rfc or 'N/A' }}</p>
+                            <p><strong>{{ _('Email:') }}</strong> {{ cliente.email or 'N/A' }}</p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Teléfono:</strong> {{ cliente.telefono or 'N/A' }}</p>
-                            <p><strong>Contacto:</strong> {{ cliente.contacto_nombre or 'N/A' }}</p>
-                            <p><strong>Tel. Contacto:</strong> {{ cliente.contacto_telefono or 'N/A' }}</p>
-                            <p><strong>Límite de Crédito:</strong> ${{ "{:,.2f}".format(cliente.limite_credito) if cliente.limite_credito else 'N/A' }}</p>
-                            <p><strong>Días de Crédito:</strong> {{ cliente.dias_credito or 'N/A' }} días</p>
+                            <p><strong>{{ _('Phone:') }}</strong> {{ cliente.telefono or 'N/A' }}</p>
+                            <p><strong>{{ _('Contact:') }}</strong> {{ cliente.contacto_nombre or 'N/A' }}</p>
+                            <p><strong>{{ _('Contact Phone:') }}</strong> {{ cliente.contacto_telefono or 'N/A' }}</p>
+                            <p><strong>{{ _('Credit Limit:') }}</strong> ${{ "{:,.2f}".format(cliente.limite_credito) if cliente.limite_credito else 'N/A' }}</p>
+                            <p><strong>{{ _('Credit Terms:') }}</strong> {{ cliente.dias_credito or 'N/A' }} {{ _('days') }}</p>
                         </div>
                     </div>
                     {% if cliente.direccion %}
                     <hr>
-                    <p><strong>Dirección:</strong> {{ cliente.direccion }}</p>
+                    <p><strong>{{ _('Address:') }}</strong> {{ cliente.direccion }}</p>
                     {% endif %}
                 </div>
             </div>
@@ -120,28 +120,28 @@
         <div class="col-md-4">
             <div class="card">
                 <div class="card-header bg-success text-white">
-                    <i class="bi bi-wallet2"></i> Resumen de Cartera
+                    <i class="bi bi-wallet2"></i> {{ _('Portfolio Summary') }}
                 </div>
                 <div class="card-body">
                     {% if resumen and resumen.cartera %}
                     <div class="metric-box mb-3">
                         <h3 class="text-primary">{{ resumen.cartera.total_facturas or 0 }}</h3>
-                        <p>Facturas Totales</p>
+                        <p>{{ _('Total Invoices') }}</p>
                     </div>
                     <div class="metric-box mb-3">
                         <h3 class="text-warning">{{ resumen.cartera.facturas_pendientes or 0 }}</h3>
-                        <p>Facturas Pendientes</p>
+                        <p>{{ _('Outstanding Invoices') }}</p>
                     </div>
                     <div class="metric-box mb-3">
                         <h3 class="text-danger">{{ resumen.cartera.facturas_vencidas or 0 }}</h3>
-                        <p>Facturas Vencidas</p>
+                        <p>{{ _('Overdue Invoices') }}</p>
                     </div>
                     <div class="metric-box">
                         <h3 class="text-success">${{ "{:,.2f}".format(resumen.cartera.saldo_total or 0) }}</h3>
-                        <p>Saldo Pendiente</p>
+                        <p>{{ _('Outstanding Balance') }}</p>
                     </div>
                     {% else %}
-                    <p class="text-muted">No hay información de cartera disponible</p>
+                    <p class="text-muted">{{ _('No portfolio information is available') }}</p>
                     {% endif %}
                 </div>
             </div>
@@ -153,13 +153,13 @@
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="facturas-tab" data-bs-toggle="tab" data-bs-target="#facturas"
                     type="button" role="tab" aria-controls="facturas" aria-selected="true">
-                <i class="bi bi-file-earmark-text"></i> Facturas
+                <i class="bi bi-file-earmark-text"></i> {{ _('Invoices') }}
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="seguimientos-tab" data-bs-toggle="tab" data-bs-target="#seguimientos"
                     type="button" role="tab" aria-controls="seguimientos" aria-selected="false">
-                <i class="bi bi-clock-history"></i> Seguimientos
+                <i class="bi bi-clock-history"></i> {{ _('Follow-ups') }}
             </button>
         </li>
     </ul>
@@ -169,7 +169,7 @@
         <div class="tab-pane fade show active" id="facturas" role="tabpanel" aria-labelledby="facturas-tab">
             <div class="card">
                 <div class="card-header">
-                    <i class="bi bi-file-earmark-text"></i> Facturas del Cliente
+                    <i class="bi bi-file-earmark-text"></i> {{ _('Customer Invoices') }}
                 </div>
                 <div class="card-body">
                     {% if facturas %}
@@ -177,13 +177,13 @@
                         <table class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th>Número</th>
-                                    <th>Fecha Emisión</th>
-                                    <th>Fecha Vencimiento</th>
+                                    <th>{{ _('Number') }}</th>
+                                    <th>{{ _('Issue Date') }}</th>
+                                    <th>{{ _('Due Date') }}</th>
                                     <th>Total</th>
-                                    <th>Saldo Pendiente</th>
-                                    <th>Estado</th>
-                                    <th>Días Vencido</th>
+                                    <th>{{ _('Outstanding Balance') }}</th>
+                                    <th>{{ _('Status') }}</th>
+                                    <th>{{ _('Days Overdue') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -196,28 +196,28 @@
                                     <td>${{ "{:,.2f}".format(factura.saldo_pendiente) }}</td>
                                     <td>
                                         {% if factura.estado == 'pagada' %}
-                                        <span class="badge bg-success">Pagada</span>
+                                        <span class="badge bg-success">{{ factura.estado|label }}</span>
                                         {% elif factura.estado == 'vencida' %}
-                                        <span class="badge bg-danger">Vencida</span>
+                                        <span class="badge bg-danger">{{ factura.estado|label }}</span>
                                         {% elif factura.estado == 'parcial' %}
-                                        <span class="badge bg-warning text-dark">Parcial</span>
+                                        <span class="badge bg-warning text-dark">{{ factura.estado|label }}</span>
                                         {% elif factura.estado == 'pendiente' %}
-                                        <span class="badge bg-info text-dark">Pendiente</span>
+                                        <span class="badge bg-info text-dark">{{ factura.estado|label }}</span>
                                         {% elif factura.estado == 'cancelada' %}
-                                        <span class="badge bg-secondary">Cancelada</span>
+                                        <span class="badge bg-secondary">{{ factura.estado|label }}</span>
                                         {% else %}
-                                        <span class="badge bg-secondary">{{ factura.estado }}</span>
+                                        <span class="badge bg-secondary">{{ factura.estado|label }}</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         {% if factura.fecha_vencimiento %}
                                             {% set dias_vencido = (factura.fecha_vencimiento | days_since) %}
                                             {% if dias_vencido > 0 %}
-                                                <span class="text-danger">{{ dias_vencido }} días</span>
+                                                <span class="text-danger">{{ dias_vencido }} {{ _('days') }}</span>
                                             {% elif dias_vencido == 0 %}
-                                                <span class="text-warning">Hoy vence</span>
+                                                <span class="text-warning">{{ _('Due Today') }}</span>
                                             {% else %}
-                                                <span class="text-success">{{ -dias_vencido }} días</span>
+                                                <span class="text-success">{{ -dias_vencido }} {{ _('days') }}</span>
                                             {% endif %}
                                         {% else %}
                                             N/A
@@ -230,7 +230,7 @@
                     </div>
                     {% else %}
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> No hay facturas registradas para este cliente
+                        <i class="bi bi-info-circle"></i> {{ _('There are no invoices for this customer') }}
                     </div>
                     {% endif %}
                 </div>
@@ -241,7 +241,7 @@
         <div class="tab-pane fade" id="seguimientos" role="tabpanel" aria-labelledby="seguimientos-tab">
             <div class="card">
                 <div class="card-header">
-                    <i class="bi bi-clock-history"></i> Historial de Seguimientos
+                    <i class="bi bi-clock-history"></i> {{ _('Follow-up History') }}
                 </div>
                 <div class="card-body">
                     {% if seguimientos %}
@@ -258,7 +258,7 @@
                                             else 'person' if seguimiento.tipo_contacto == 'visita'
                                             else 'chat-dots'
                                         }}"></i>
-                                        {{ seguimiento.tipo_contacto.replace('_', ' ').title() }}
+                                        {{ seguimiento.tipo_contacto|label }}
                                     </h6>
                                     <small class="text-muted">
                                         {{ seguimiento.fecha_contacto.strftime('%d/%m/%Y %H:%M') if seguimiento.fecha_contacto else 'N/A' }}
@@ -266,17 +266,17 @@
                                 </div>
                                 <div>
                                     {% if seguimiento.resultado == 'contactado' %}
-                                    <span class="badge bg-success">Contactado</span>
+                                    <span class="badge bg-success">{{ seguimiento.resultado|label }}</span>
                                     {% elif seguimiento.resultado == 'no_contesta' %}
-                                    <span class="badge bg-warning text-dark">No Contesta</span>
+                                    <span class="badge bg-warning text-dark">{{ seguimiento.resultado|label }}</span>
                                     {% elif seguimiento.resultado == 'promesa_pago' %}
-                                    <span class="badge bg-info text-dark">Promesa de Pago</span>
+                                    <span class="badge bg-info text-dark">{{ seguimiento.resultado|label }}</span>
                                     {% elif seguimiento.resultado == 'rechaza_pago' %}
-                                    <span class="badge bg-danger">Rechaza Pago</span>
+                                    <span class="badge bg-danger">{{ seguimiento.resultado|label }}</span>
                                     {% elif seguimiento.resultado == 'pago_realizado' %}
-                                    <span class="badge bg-success">Pago Realizado</span>
+                                    <span class="badge bg-success">{{ seguimiento.resultado|label }}</span>
                                     {% else %}
-                                    <span class="badge bg-secondary">{{ seguimiento.resultado }}</span>
+                                    <span class="badge bg-secondary">{{ seguimiento.resultado|label }}</span>
                                     {% endif %}
                                 </div>
                             </div>
@@ -287,7 +287,7 @@
 
                             {% if seguimiento.fecha_promesa_pago %}
                             <p class="mb-1">
-                                <i class="bi bi-calendar-event"></i> <strong>Promesa de pago:</strong>
+                                <i class="bi bi-calendar-event"></i> <strong>{{ _('Promise to pay:') }}</strong>
                                 {{ seguimiento.fecha_promesa_pago.strftime('%d/%m/%Y') }}
                                 {% if seguimiento.monto_prometido %}
                                 - ${{ "{:,.2f}".format(seguimiento.monto_prometido) }}
@@ -297,7 +297,7 @@
 
                             {% if seguimiento.proximo_seguimiento %}
                             <p class="mb-0">
-                                <i class="bi bi-arrow-right-circle"></i> <strong>Próximo seguimiento:</strong>
+                                <i class="bi bi-arrow-right-circle"></i> <strong>{{ _('Next follow-up:') }}</strong>
                                 {{ seguimiento.proximo_seguimiento.strftime('%d/%m/%Y') }}
                             </p>
                             {% endif %}
@@ -306,7 +306,7 @@
                     </div>
                     {% else %}
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> No hay seguimientos registrados para este cliente
+                        <i class="bi bi-info-circle"></i> {{ _('There are no follow-ups for this customer') }}
                     </div>
                     {% endif %}
                 </div>

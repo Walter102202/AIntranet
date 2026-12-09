@@ -3,7 +3,6 @@ Servicio para capturar screenshots de reportes PowerBI
 Usa Playwright para navegación headless y renderizado completo
 Soporta aplicación de filtros mediante parámetros URL
 """
-from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 import base64
 from io import BytesIO
 from PIL import Image
@@ -62,6 +61,10 @@ class ScreenshotService:
             embed_url = ScreenshotService.build_powerbi_filter_url(embed_url, filters)
 
         logger.info(f"Iniciando captura de screenshot para: {embed_url[:80]}...")
+
+        # Imported here, not at module level, so the app runs without Playwright:
+        # it is optional (requirements-powerbi.txt). Without it this raises ImportError.
+        from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
         try:
             with sync_playwright() as p:
@@ -233,6 +236,9 @@ class ScreenshotService:
             >>> build_powerbi_filter_url(url, filters)
             'url?...&filter=Datos/Monto gt 1000'
         """
+        if not filters:
+            return embed_url
+
         try:
             # Construir expresión de filtro OData
             filter_expressions = []

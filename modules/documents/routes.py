@@ -1,6 +1,7 @@
 import logging
 import uuid
 from flask import render_template, request, redirect, url_for, flash, session, send_file, abort
+from flask_babel import gettext as _
 from modules.documents import documents_bp
 from modules.auth.routes import login_required
 from models import Document
@@ -65,16 +66,16 @@ def upload():
         file = request.files.get('file')
 
         if not file or file.filename == '':
-            flash('Por favor selecciona un archivo', 'danger')
+            flash(_('Please select a file'), 'danger')
             return render_template('documents/upload.html')
 
         if not titulo:
-            flash('Por favor ingresa un título', 'danger')
+            flash(_('Please enter a title'), 'danger')
             return render_template('documents/upload.html')
 
         # Validar extensión del archivo
         if not allowed_file(file.filename):
-            flash('Tipo de archivo no permitido. Formatos aceptados: PDF, DOC, DOCX, XLS, XLSX, TXT, PNG, JPG', 'danger')
+            flash(_('File type not allowed. Accepted formats: PDF, DOC, DOCX, XLS, XLSX, TXT, PNG, JPG'), 'danger')
             return render_template('documents/upload.html')
 
         # Obtener extensión y validar MIME type
@@ -86,7 +87,7 @@ def upload():
                 f"Usuario {session['user_id']} intentó subir archivo con MIME inválido: "
                 f"ext={file_ext}, mime={file.content_type}, filename={file.filename}"
             )
-            flash('El tipo de archivo no coincide con su extensión', 'danger')
+            flash(_('The file type does not match its extension'), 'danger')
             return render_template('documents/upload.html')
 
         # Crear directorio de uploads si no existe
@@ -114,7 +115,7 @@ def upload():
             subido_por=session['user_id']
         )
 
-        flash('Documento subido exitosamente', 'success')
+        flash(_('Document uploaded successfully'), 'success')
         return redirect(url_for('documents.index'))
 
     return render_template('documents/upload.html')
@@ -125,12 +126,12 @@ def download(doc_id):
     """Descargar documento"""
     doc = Document.get_by_id(doc_id)
     if not doc:
-        flash('Documento no encontrado', 'danger')
+        flash(_('Document not found'), 'danger')
         return redirect(url_for('documents.index'))
 
     filepath = doc.get('ruta_archivo') or doc.get('ruta')
     if not filepath or not os.path.exists(filepath):
-        flash('El archivo no está disponible en el servidor', 'danger')
+        flash(_('The file is not available on the server'), 'danger')
         return redirect(url_for('documents.index'))
 
     Document.increment_downloads(doc_id)

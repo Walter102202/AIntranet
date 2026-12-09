@@ -1,4 +1,5 @@
 from flask import render_template, request, redirect, url_for, flash, session
+from flask_babel import gettext as _
 from modules.tickets import tickets_bp
 from modules.auth.routes import login_required
 from models import Ticket
@@ -31,7 +32,7 @@ def create():
         prioridad = request.form.get('prioridad')
 
         Ticket.create(titulo, descripcion, categoria, prioridad, session['user_id'])
-        flash('Ticket creado exitosamente', 'success')
+        flash(_('Ticket created successfully'), 'success')
         return redirect(url_for('tickets.index'))
 
     return render_template('tickets/create.html')
@@ -43,12 +44,12 @@ def detail(ticket_id):
     ticket = Ticket.get_by_id(ticket_id)
 
     if not ticket:
-        flash('Ticket no encontrado', 'danger')
+        flash(_('Ticket not found'), 'danger')
         return redirect(url_for('tickets.index'))
 
     # Verificar permisos
     if ticket['solicitante_id'] != session['user_id'] and session.get('rol') not in ['admin', 'soporte']:
-        flash('No tienes permisos para ver este ticket', 'danger')
+        flash(_('You do not have permission to view this ticket'), 'danger')
         return redirect(url_for('tickets.index'))
 
     comments = Ticket.get_comments(ticket_id)
@@ -62,18 +63,18 @@ def add_comment(ticket_id):
     ticket = Ticket.get_by_id(ticket_id)
 
     if not ticket:
-        flash('Ticket no encontrado', 'danger')
+        flash(_('Ticket not found'), 'danger')
         return redirect(url_for('tickets.index'))
 
     # Verificar permisos
     if ticket['solicitante_id'] != session['user_id'] and session.get('rol') not in ['admin', 'soporte']:
-        flash('No tienes permisos para comentar en este ticket', 'danger')
+        flash(_('You do not have permission to comment on this ticket'), 'danger')
         return redirect(url_for('tickets.index'))
 
     comentario = request.form.get('comentario')
     if comentario:
         Ticket.add_comment(ticket_id, session['user_id'], comentario)
-        flash('Comentario agregado exitosamente', 'success')
+        flash(_('Comment added successfully'), 'success')
 
     return redirect(url_for('tickets.detail', ticket_id=ticket_id))
 
@@ -82,13 +83,13 @@ def add_comment(ticket_id):
 def update_status(ticket_id):
     """Actualizar estado del ticket"""
     if session.get('rol') not in ['admin', 'soporte']:
-        flash('No tienes permisos para actualizar tickets', 'danger')
+        flash(_('You do not have permission to update tickets'), 'danger')
         return redirect(url_for('tickets.index'))
 
     estado = request.form.get('estado')
     asignado_a = request.form.get('asignado_a') or None
 
     Ticket.update_status(ticket_id, estado, asignado_a)
-    flash('Estado del ticket actualizado', 'success')
+    flash(_('Ticket status updated'), 'success')
 
     return redirect(url_for('tickets.detail', ticket_id=ticket_id))

@@ -3,12 +3,11 @@
     <div class="col-12">
         <div class="card mb-3">
             <div class="card-header bg-info text-white">
-                <i class="bi bi-graph-up-arrow"></i> Resultados de Modelos de Machine Learning - Metodología KDD
+                <i class="bi bi-graph-up-arrow"></i> {{ _('Machine Learning Model Results - KDD Methodology') }}
             </div>
             <div class="card-body">
                 <p class="mb-0">
-                    Visualización de resultados de modelos de ML aplicados sobre la data de cobranzas,
-                    siguiendo la metodología <strong>KDD (Knowledge Discovery in Databases)</strong>.
+                    {{ _('Results from machine learning models applied to collections data using') }} <strong>{{ _('KDD (Knowledge Discovery in Databases)') }}</strong>.
                 </p>
             </div>
         </div>
@@ -20,13 +19,13 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <i class="bi bi-person-check"></i> Seleccionar Cliente
+                <i class="bi bi-person-check"></i> {{ _('Select Customer') }}
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="clienteSelector" class="form-label">Cliente:</label>
+                    <label for="clienteSelector" class="form-label">{{ _('Customer:') }}</label>
                     <select class="form-select" id="clienteSelector">
-                        <option value="">-- Seleccione un cliente --</option>
+                        <option value="">{{ _('-- Select a customer --') }}</option>
                         {% if clientes %}
                             {% for cliente in clientes %}
                             <option value="{{ cliente.codigo }}">
@@ -37,7 +36,7 @@
                     </select>
                 </div>
                 <button class="btn btn-primary" id="btnCargarResultados">
-                    <i class="bi bi-search"></i> Cargar Resultados
+                    <i class="bi bi-search"></i> {{ _('Load Results') }}
                 </button>
             </div>
         </div>
@@ -46,11 +45,11 @@
     <div class="col-md-4">
         <div class="card">
             <div class="card-header">
-                <i class="bi bi-cpu"></i> Modelos Activos
+                <i class="bi bi-cpu"></i> {{ _('Active Models') }}
             </div>
             <div class="card-body">
                 <h3 class="text-primary">{{ modelos|length if modelos else 0 }}</h3>
-                <p class="text-muted mb-0">modelos disponibles</p>
+                <p class="text-muted mb-0">{{ _('models available') }}</p>
             </div>
         </div>
     </div>
@@ -59,9 +58,9 @@
 <!-- Loading Spinner -->
 <div id="loadingSpinner" class="text-center mb-3" style="display: none;">
     <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Cargando...</span>
+        <span class="visually-hidden">{{ _('Loading...') }}</span>
     </div>
-    <p class="mt-2">Cargando resultados...</p>
+    <p class="mt-2">{{ _('Loading results...') }}</p>
 </div>
 
 <!-- Área de Resultados -->
@@ -72,7 +71,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <i class="bi bi-bar-chart-line"></i> Comparación entre Modelos
+                    <i class="bi bi-bar-chart-line"></i> {{ _('Model Comparison') }}
                 </div>
                 <div class="card-body">
                     <div id="comparacionModelos">
@@ -86,7 +85,7 @@
     <!-- Resultados Detallados por Modelo -->
     <div class="row">
         <div class="col-12">
-            <h4 class="mb-3">Resultados Detallados por Modelo</h4>
+            <h4 class="mb-3">{{ _('Detailed Results by Model') }}</h4>
             <div id="resultadosModelos">
                 <!-- Se llenará dinámicamente -->
             </div>
@@ -98,7 +97,7 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-secondary text-white">
-                    <i class="bi bi-diagram-3"></i> Proceso KDD (Knowledge Discovery in Databases)
+                    <i class="bi bi-diagram-3"></i> {{ _('KDD Process (Knowledge Discovery in Databases)') }}
                 </div>
                 <div class="card-body">
                     <div id="procesoKDD">
@@ -113,7 +112,7 @@
 <!-- Mensaje cuando no hay resultados -->
 <div id="noResultadosMsg" class="alert alert-warning" style="display: none;">
     <i class="bi bi-exclamation-triangle"></i>
-    <strong>Sin resultados:</strong> No se encontraron resultados de ML para el cliente seleccionado.
+    <strong>{{ _('No results:') }}</strong> {{ _('No ML results were found for the selected customer.') }}
 </div>
 
 <script>
@@ -128,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const clienteCodigo = clienteSelector.value;
 
         if (!clienteCodigo) {
-            alert('Por favor, seleccione un cliente');
+            alert(AIntranet.t('selectCustomer'));
             return;
         }
 
@@ -141,8 +140,12 @@ document.addEventListener('DOMContentLoaded', function() {
             // Obtener resultados ML del cliente
             const response = await fetch(`/cobranzas/api/ml-results/cliente/${clienteCodigo}`);
 
+            if (response.status === 404) {
+                noResultadosMsg.style.display = 'block';
+                return;
+            }
             if (!response.ok) {
-                throw new Error('Error al cargar resultados');
+                throw new Error(AIntranet.t('loadResultsError'));
             }
 
             const resultados = await response.json();
@@ -158,15 +161,21 @@ document.addEventListener('DOMContentLoaded', function() {
 
         } catch (error) {
             console.error('Error:', error);
-            alert('Error al cargar los resultados: ' + error.message);
+            alert(AIntranet.t('loadResultsDetail', {error: error.message}));
         } finally {
             loadingSpinner.style.display = 'none';
         }
     });
 
+    // API values are data, not HTML.
+    function escapeHtml(value) {
+        const entities = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
+        return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
+    }
+
     function mostrarResultados(resultados) {
         // Agrupar por modelo
-        const porModelo = {};
+        const porModelo = Object.create(null);
         resultados.forEach(r => {
             if (!porModelo[r.modelo_nombre]) {
                 porModelo[r.modelo_nombre] = [];
@@ -185,13 +194,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const container = document.getElementById('comparacionModelos');
         let html = '<div class="table-responsive"><table class="table table-bordered">';
         html += '<thead class="table-light"><tr>';
-        html += '<th>Modelo</th>';
-        html += '<th>Clasificación</th>';
-        html += '<th>Score</th>';
-        html += '<th>Prob. Pago</th>';
-        html += '<th>Días Pago</th>';
-        html += '<th>Confianza</th>';
-        html += '<th>Prioridad</th>';
+        html += `<th>${AIntranet.t('model')}</th>`;
+        html += `<th>${AIntranet.t('classification')}</th>`;
+        html += `<th>${AIntranet.t('score')}</th>`;
+        html += `<th>${AIntranet.t('paymentProbabilityShort')}</th>`;
+        html += `<th>${AIntranet.t('daysToPay')}</th>`;
+        html += `<th>${AIntranet.t('confidence')}</th>`;
+        html += `<th>${AIntranet.t('priority')}</th>`;
         html += '</tr></thead><tbody>';
 
         Object.keys(porModelo).forEach(modeloNombre => {
@@ -199,11 +208,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const ultimo = resultadosModelo[0]; // El más reciente
 
             html += '<tr>';
-            html += `<td><strong>${modeloNombre}</strong><br><small class="text-muted">${ultimo.algoritmo}</small></td>`;
+            html += `<td><strong>${escapeHtml(modeloNombre)}</strong><br><small class="text-muted">${escapeHtml(ultimo.algoritmo)}</small></td>`;
             html += `<td>${getBadgeClasificacion(ultimo.clasificacion)}</td>`;
             html += `<td>${(ultimo.score_prediccion * 100).toFixed(1)}%</td>`;
             html += `<td>${(ultimo.probabilidad_pago * 100).toFixed(1)}%</td>`;
-            html += `<td>${ultimo.dias_pago_predicho || 'N/A'}</td>`;
+            html += `<td>${escapeHtml(ultimo.dias_pago_predicho || 'N/A')}</td>`;
             html += `<td>${(ultimo.confianza_prediccion * 100).toFixed(1)}%</td>`;
             html += `<td>${getBadgePrioridad(ultimo.prioridad_cobranza)}</td>`;
             html += '</tr>';
@@ -225,12 +234,12 @@ document.addEventListener('DOMContentLoaded', function() {
             html += `<div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <i class="bi bi-cpu"></i> <strong>${modeloNombre}</strong>
-                                <span class="badge bg-secondary ms-2">${ultimo.tipo_modelo}</span>
-                                <span class="badge bg-info ms-1">${ultimo.algoritmo}</span>
+                                <i class="bi bi-cpu"></i> <strong>${escapeHtml(modeloNombre)}</strong>
+                                <span class="badge bg-secondary ms-2">${displayCode(ultimo.tipo_modelo, modelTypeLabels)}</span>
+                                <span class="badge bg-info ms-1">${escapeHtml(ultimo.algoritmo)}</span>
                             </div>
                             <small class="text-muted">
-                                Última ejecución: ${formatFecha(ultimo.fecha_ejecucion)}
+                                ${AIntranet.t('lastRun')} ${formatFecha(ultimo.fecha_ejecucion)}
                             </small>
                         </div>
                      </div>`;
@@ -239,19 +248,19 @@ document.addEventListener('DOMContentLoaded', function() {
             // Información principal
             html += `<div class="row mb-3">`;
             html += `<div class="col-md-3">
-                        <h6 class="text-muted">Clasificación</h6>
+                        <h6 class="text-muted">${AIntranet.t('classification')}</h6>
                         ${getBadgeClasificacion(ultimo.clasificacion)}
                      </div>`;
             html += `<div class="col-md-3">
-                        <h6 class="text-muted">Score Predicción</h6>
+                        <h6 class="text-muted">${AIntranet.t('predictionScore')}</h6>
                         <h4>${(ultimo.score_prediccion * 100).toFixed(1)}%</h4>
                      </div>`;
             html += `<div class="col-md-3">
-                        <h6 class="text-muted">Probabilidad de Pago</h6>
+                        <h6 class="text-muted">${AIntranet.t('paymentProbability')}</h6>
                         <h4>${(ultimo.probabilidad_pago * 100).toFixed(1)}%</h4>
                      </div>`;
             html += `<div class="col-md-3">
-                        <h6 class="text-muted">Confianza</h6>
+                        <h6 class="text-muted">${AIntranet.t('confidence')}</h6>
                         <h4>${(ultimo.confianza_prediccion * 100).toFixed(1)}%</h4>
                      </div>`;
             html += `</div>`;
@@ -260,20 +269,20 @@ document.addEventListener('DOMContentLoaded', function() {
             html += `<div class="row mb-3">`;
             if (ultimo.dias_pago_predicho) {
                 html += `<div class="col-md-4">
-                            <h6 class="text-muted">Días para Pago Estimado</h6>
-                            <p class="mb-0"><strong>${ultimo.dias_pago_predicho} días</strong></p>
+                            <h6 class="text-muted">${AIntranet.t('estimatedDaysToPay')}</h6>
+                            <p class="mb-0"><strong>${escapeHtml(ultimo.dias_pago_predicho)} ${AIntranet.t('days')}</strong></p>
                          </div>`;
             }
             if (ultimo.monto_recuperable_predicho) {
                 html += `<div class="col-md-4">
-                            <h6 class="text-muted">Monto Recuperable</h6>
+                            <h6 class="text-muted">${AIntranet.t('recoverableAmount')}</h6>
                             <p class="mb-0"><strong>$${parseFloat(ultimo.monto_recuperable_predicho).toLocaleString('es-MX', {minimumFractionDigits: 2})}</strong></p>
                          </div>`;
             }
             if (ultimo.segmento_cliente) {
                 html += `<div class="col-md-4">
-                            <h6 class="text-muted">Segmento</h6>
-                            <p class="mb-0"><span class="badge bg-secondary">${ultimo.segmento_cliente}</span></p>
+                            <h6 class="text-muted">${AIntranet.t('segment')}</h6>
+                            <p class="mb-0"><span class="badge bg-secondary">${escapeHtml(ultimo.segmento_cliente)}</span></p>
                          </div>`;
             }
             html += `</div>`;
@@ -281,12 +290,12 @@ document.addEventListener('DOMContentLoaded', function() {
             // Recomendaciones
             if (ultimo.accion_recomendada || ultimo.prioridad_cobranza) {
                 html += `<div class="alert alert-info mb-3">
-                            <h6><i class="bi bi-lightbulb"></i> Recomendaciones</h6>`;
+                            <h6><i class="bi bi-lightbulb"></i> ${AIntranet.t('recommendations')}</h6>`;
                 if (ultimo.accion_recomendada) {
-                    html += `<p class="mb-1"><strong>Acción:</strong> ${ultimo.accion_recomendada}</p>`;
+                    html += `<p class="mb-1"><strong>${AIntranet.t('action')}</strong> ${escapeHtml(ultimo.accion_recomendada)}</p>`;
                 }
                 if (ultimo.prioridad_cobranza) {
-                    html += `<p class="mb-0"><strong>Prioridad:</strong> ${getBadgePrioridad(ultimo.prioridad_cobranza)}</p>`;
+                    html += `<p class="mb-0"><strong>${AIntranet.t('priorityLabel')}</strong> ${getBadgePrioridad(ultimo.prioridad_cobranza)}</p>`;
                 }
                 html += `</div>`;
             }
@@ -294,8 +303,8 @@ document.addEventListener('DOMContentLoaded', function() {
             // Explicación
             if (ultimo.explicacion) {
                 html += `<div class="mb-3">
-                            <h6>Explicación del Modelo</h6>
-                            <p class="text-muted">${ultimo.explicacion}</p>
+                            <h6>${AIntranet.t('modelExplanation')}</h6>
+                            <p class="text-muted">${escapeHtml(ultimo.explicacion)}</p>
                          </div>`;
             }
 
@@ -312,12 +321,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 if (factores && Array.isArray(factores)) {
                     html += `<div>
-                                <h6>Factores Principales</h6>
+                                <h6>${AIntranet.t('topFactors')}</h6>
                                 <ul class="list-group list-group-flush">`;
                     factores.forEach(factor => {
                         html += `<li class="list-group-item">
-                                    <strong>${factor.nombre || factor.feature}:</strong>
-                                    ${factor.valor || factor.value}
+                                    <strong>${escapeHtml(factor.nombre || factor.feature)}:</strong>
+                                    ${escapeHtml(factor.valor || factor.value)}
                                     ${factor.importancia ? `<span class="badge bg-secondary ms-2">${(factor.importancia * 100).toFixed(1)}%</span>` : ''}
                                  </li>`;
                     });
@@ -327,8 +336,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Botón para ver proceso KDD
             html += `<div class="mt-3">
-                        <button class="btn btn-sm btn-outline-secondary" onclick="verProcesoKDD(${ultimo.ejecucion_id})">
-                            <i class="bi bi-diagram-3"></i> Ver Proceso KDD
+                        <button class="btn btn-sm btn-outline-secondary" onclick="verProcesoKDD(${Number(ultimo.ejecucion_id)})">
+                            <i class="bi bi-diagram-3"></i> ${AIntranet.t('viewKdd')}
                         </button>
                      </div>`;
 
@@ -336,6 +345,24 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         container.innerHTML = html;
+    }
+
+    const riskLabels = {
+        alto_riesgo: 'highRisk', medio_riesgo: 'mediumRisk', bajo_riesgo: 'lowRisk',
+        riesgo_alto: 'highRisk', riesgo_medio: 'mediumRisk', riesgo_bajo: 'lowRisk'
+    };
+    const priorityLabels = {alta: 'high', media: 'medium', baja: 'low'};
+    const modelTypeLabels = {
+        clasificacion: 'classification', regresion: 'regressionModel',
+        clustering: 'clusteringModel', prediccion: 'predictionModel'
+    };
+    const processLabels = {
+        completado: 'completed', pendiente: 'pending', en_proceso: 'inProgress',
+        error: 'failed', omitido: 'skipped'
+    };
+
+    function displayCode(code, labels) {
+        return escapeHtml(Object.hasOwn(labels, code) ? AIntranet.t(labels[code]) : (code || 'N/A'));
     }
 
     function getBadgeClasificacion(clasificacion) {
@@ -347,8 +374,8 @@ document.addEventListener('DOMContentLoaded', function() {
             'riesgo_medio': 'warning',
             'riesgo_bajo': 'success'
         };
-        const badgeClass = badgeMap[clasificacion] || 'secondary';
-        return `<span class="badge bg-${badgeClass}">${clasificacion || 'N/A'}</span>`;
+        const badgeClass = Object.hasOwn(badgeMap, clasificacion) ? badgeMap[clasificacion] : 'secondary';
+        return `<span class="badge bg-${badgeClass}">${displayCode(clasificacion, riskLabels)}</span>`;
     }
 
     function getBadgePrioridad(prioridad) {
@@ -357,8 +384,8 @@ document.addEventListener('DOMContentLoaded', function() {
             'media': 'warning',
             'baja': 'success'
         };
-        const badgeClass = badgeMap[prioridad] || 'secondary';
-        return `<span class="badge bg-${badgeClass}">${prioridad || 'N/A'}</span>`;
+        const badgeClass = Object.hasOwn(badgeMap, prioridad) ? badgeMap[prioridad] : 'secondary';
+        return `<span class="badge bg-${badgeClass}">${displayCode(prioridad, priorityLabels)}</span>`;
     }
 
     function formatFecha(fecha) {
@@ -377,17 +404,20 @@ document.addEventListener('DOMContentLoaded', function() {
     window.verProcesoKDD = async function(ejecucionId) {
         try {
             const response = await fetch(`/cobranzas/api/ml-results/kdd-proceso/${ejecucionId}`);
-            const proceso = await response.json();
+            if (!response.ok && response.status !== 404) {
+                throw new Error(AIntranet.t('kddError'));
+            }
+            const proceso = response.status === 404 ? [] : await response.json();
 
             if (!proceso || proceso.length === 0) {
-                alert('No hay información del proceso KDD disponible');
+                alert(AIntranet.t('noKdd'));
                 return;
             }
 
             mostrarProcesoKDDModal(proceso);
         } catch (error) {
             console.error('Error:', error);
-            alert('Error al cargar el proceso KDD');
+            alert(AIntranet.t('kddError'));
         }
     };
 
@@ -397,11 +427,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Definir las etapas KDD
         const etapasKDD = [
-            { key: 'selection', nombre: 'Selection (Selección)', icono: 'bi-database', descripcion: 'Selección de datos relevantes' },
-            { key: 'preprocessing', nombre: 'Preprocessing (Preprocesamiento)', icono: 'bi-filter', descripcion: 'Limpieza y preparación de datos' },
-            { key: 'transformation', nombre: 'Transformation (Transformación)', icono: 'bi-arrow-repeat', descripcion: 'Transformación de variables' },
-            { key: 'data_mining', nombre: 'Data Mining (Minería)', icono: 'bi-gem', descripcion: 'Aplicación del algoritmo ML' },
-            { key: 'interpretation', nombre: 'Interpretation (Interpretación)', icono: 'bi-eye', descripcion: 'Evaluación e interpretación de resultados' }
+            { key: 'selection', nombre: AIntranet.t('kddSelection'), icono: 'bi-database', descripcion: AIntranet.t('kddSelectionDescription') },
+            { key: 'preprocessing', nombre: AIntranet.t('kddPreprocessing'), icono: 'bi-filter', descripcion: AIntranet.t('kddPreprocessingDescription') },
+            { key: 'transformation', nombre: AIntranet.t('kddTransformation'), icono: 'bi-arrow-repeat', descripcion: AIntranet.t('kddTransformationDescription') },
+            { key: 'data_mining', nombre: AIntranet.t('kddMining'), icono: 'bi-gem', descripcion: AIntranet.t('kddMiningDescription') },
+            { key: 'interpretation', nombre: AIntranet.t('kddInterpretation'), icono: 'bi-eye', descripcion: AIntranet.t('kddInterpretationDescription') }
         ];
 
         html += '<div class="row">';
@@ -417,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <i class="${etapa.icono}"></i>
                                 <strong>${index + 1}. ${etapa.nombre}</strong>
                             </span>
-                            ${procesoEtapa ? `<span class="badge bg-${procesoEtapa.estado === 'completado' ? 'success' : 'warning'}">${procesoEtapa.estado}</span>` : '<span class="badge bg-secondary">Sin datos</span>'}
+                            ${procesoEtapa ? `<span class="badge bg-${procesoEtapa.estado === 'completado' ? 'success' : 'warning'}">${displayCode(procesoEtapa.estado, processLabels)}</span>` : `<span class="badge bg-secondary">${AIntranet.t('noData')}</span>`}
                         </div>
                      </div>`;
 
@@ -425,19 +455,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 html += `<div class="card-body">`;
                 html += `<p class="text-muted">${etapa.descripcion}</p>`;
                 if (procesoEtapa.descripcion) {
-                    html += `<p><strong>Descripción:</strong> ${procesoEtapa.descripcion}</p>`;
+                    html += `<p><strong>${AIntranet.t('descriptionLabel')}</strong> ${escapeHtml(procesoEtapa.descripcion)}</p>`;
                 }
                 if (procesoEtapa.duracion_segundos) {
-                    html += `<p><strong>Duración:</strong> ${procesoEtapa.duracion_segundos.toFixed(2)} segundos</p>`;
+                    html += `<p><strong>${AIntranet.t('duration')}</strong> ${procesoEtapa.duracion_segundos.toFixed(2)} ${AIntranet.t('seconds')}</p>`;
                 }
                 if (procesoEtapa.detalles) {
-                    html += `<p><strong>Detalles:</strong> ${procesoEtapa.detalles}</p>`;
+                    html += `<p><strong>${AIntranet.t('details')}</strong> ${escapeHtml(procesoEtapa.detalles)}</p>`;
                 }
                 html += `</div>`;
             } else {
                 html += `<div class="card-body">
                             <p class="text-muted">${etapa.descripcion}</p>
-                            <p class="text-muted"><em>No hay información disponible para esta etapa</em></p>
+                            <p class="text-muted"><em>${AIntranet.t('noKddStage')}</em></p>
                          </div>`;
             }
 

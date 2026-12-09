@@ -1,3 +1,4 @@
+-- Only for databases created before 2026-12-09: sql/schema.sql already has audit_log.
 -- Migración: Crear tabla de auditoría
 -- Fecha: 2026-02-20
 -- Descripción: Registra acciones importantes de usuarios y del sistema

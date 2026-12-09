@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Dashboard - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
             <h1 class="mb-4">
-                <i class="bi bi-speedometer2"></i> Dashboard
+                <i class="bi bi-speedometer2"></i> {{ _('Dashboard') }}
             </h1>
         </div>
     </div>
@@ -18,7 +18,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title">Empleados</h6>
+                            <h6 class="card-title">{{ _('Employees') }}</h6>
                             <h3 class="mb-0">{{ stats.total_employees }}</h3>
                         </div>
                         <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.5;"></i>
@@ -26,7 +26,7 @@
                 </div>
                 <div class="card-footer">
                     <a href="{{ url_for('employees.index') }}" class="text-white text-decoration-none">
-                        Ver directorio <i class="bi bi-arrow-right"></i>
+                        {{ _('View directory') }} <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -37,7 +37,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title">Documentos</h6>
+                            <h6 class="card-title">{{ _('Documents') }}</h6>
                             <h3 class="mb-0">{{ stats.total_documents }}</h3>
                         </div>
                         <i class="bi bi-file-earmark-text" style="font-size: 2.5rem; opacity: 0.5;"></i>
@@ -45,7 +45,7 @@
                 </div>
                 <div class="card-footer">
                     <a href="{{ url_for('documents.index') }}" class="text-white text-decoration-none">
-                        Ver documentos <i class="bi bi-arrow-right"></i>
+                        {{ _('View documents') }} <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -56,7 +56,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title">Tickets Abiertos</h6>
+                            <h6 class="card-title">{{ _('Open Tickets') }}</h6>
                             <h3 class="mb-0">{{ stats.open_tickets }}</h3>
                         </div>
                         <i class="bi bi-ticket-perforated" style="font-size: 2.5rem; opacity: 0.5;"></i>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="card-footer">
                     <a href="{{ url_for('tickets.index') }}" class="text-white text-decoration-none">
-                        Ver tickets <i class="bi bi-arrow-right"></i>
+                        {{ _('View tickets') }} <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -75,7 +75,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h6 class="card-title">Anuncios</h6>
+                            <h6 class="card-title">{{ _('Announcements') }}</h6>
                             <h3 class="mb-0">{{ stats.active_announcements }}</h3>
                         </div>
                         <i class="bi bi-megaphone" style="font-size: 2.5rem; opacity: 0.5;"></i>
@@ -83,7 +83,7 @@
                 </div>
                 <div class="card-footer">
                     <a href="{{ url_for('announcements.index') }}" class="text-white text-decoration-none">
-                        Ver anuncios <i class="bi bi-arrow-right"></i>
+                        {{ _('View announcements') }} <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -94,7 +94,7 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-megaphone"></i> Anuncios Recientes</h5>
+                    <h5 class="mb-0"><i class="bi bi-megaphone"></i> {{ _('Recent Announcements') }}</h5>
                 </div>
                 <div class="card-body">
                     {% if announcements %}
@@ -104,7 +104,7 @@
                                 <div>
                                     <h6 class="mb-1">
                                         {% if announcement.prioridad == 'alta' %}
-                                        <span class="badge bg-danger">Alta</span>
+                                        <span class="badge bg-danger">{{ _('High') }}</span>
                                         {% endif %}
                                         {{ announcement.titulo }}
                                     </h6>
@@ -118,10 +118,10 @@
                         </div>
                         {% endfor %}
                         <a href="{{ url_for('announcements.index') }}" class="btn btn-sm btn-outline-primary">
-                            Ver todos los anuncios <i class="bi bi-arrow-right"></i>
+                            {{ _('View all announcements') }} <i class="bi bi-arrow-right"></i>
                         </a>
                     {% else %}
-                        <p class="text-muted mb-0">No hay anuncios disponibles</p>
+                        <p class="text-muted mb-0">{{ _('No announcements available') }}</p>
                     {% endif %}
                 </div>
             </div>
@@ -130,7 +130,7 @@
         <div class="col-md-4">
             <div class="card mb-3">
                 <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Mis Vacaciones</h5>
+                    <h5 class="mb-0"><i class="bi bi-calendar-check"></i> {{ _('My Vacation') }}</h5>
                 </div>
                 <div class="card-body">
                     {% if my_vacations %}
@@ -144,23 +144,23 @@
                                     {% if vacation.estado == 'aprobada' %}bg-success
                                     {% elif vacation.estado == 'pendiente' %}bg-warning
                                     {% else %}bg-danger{% endif %}">
-                                    {{ vacation.estado }}
+                                    {{ vacation.estado|label }}
                                 </span>
                             </div>
                         </div>
                         {% endfor %}
                     {% else %}
-                        <p class="text-muted mb-0">No tienes solicitudes de vacaciones</p>
+                        <p class="text-muted mb-0">{{ _('You have no vacation requests') }}</p>
                     {% endif %}
                     <a href="{{ url_for('vacations.index') }}" class="btn btn-sm btn-outline-success mt-2 w-100">
-                        Ver todas <i class="bi bi-arrow-right"></i>
+                        {{ _('View all requests') }} <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>
 
             <div class="card">
                 <div class="card-header bg-info text-white">
-                    <h5 class="mb-0"><i class="bi bi-ticket-perforated"></i> Mis Tickets</h5>
+                    <h5 class="mb-0"><i class="bi bi-ticket-perforated"></i> {{ _('My Tickets') }}</h5>
                 </div>
                 <div class="card-body">
                     {% if my_tickets %}
@@ -170,21 +170,21 @@
                                 <small><strong>#{{ ticket.id }}</strong> - {{ ticket.titulo[:30] }}{% if ticket.titulo|length > 30 %}...{% endif %}</small>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted">{{ ticket.categoria }}</small>
+                                <small class="text-muted">{{ ticket.categoria|label }}</small>
                                 <span class="badge
                                     {% if ticket.estado == 'resuelto' %}bg-success
                                     {% elif ticket.estado == 'en_proceso' %}bg-info
                                     {% else %}bg-warning{% endif %}">
-                                    {{ ticket.estado }}
+                                    {{ ticket.estado|label }}
                                 </span>
                             </div>
                         </div>
                         {% endfor %}
                     {% else %}
-                        <p class="text-muted mb-0">No tienes tickets abiertos</p>
+                        <p class="text-muted mb-0">{{ _('You have no open tickets') }}</p>
                     {% endif %}
                     <a href="{{ url_for('tickets.index') }}" class="btn btn-sm btn-outline-info mt-2 w-100">
-                        Ver todos <i class="bi bi-arrow-right"></i>
+                        {{ _('View all tickets') }} <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             </div>

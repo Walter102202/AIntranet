@@ -1,6 +1,10 @@
 -- Migración: Agregar soporte para filtros en reportes PowerBI
 -- Fecha: 2025-11-23
 -- Descripción: Agrega columna para almacenar metadatos de filtros disponibles
+--
+-- Only for databases created before these columns existed: sql/powerbi_reports.sql
+-- already has them. ADD COLUMN IF NOT EXISTS is MariaDB syntax; on MySQL run
+-- python -m scripts.migrate_powerbi_filters instead (it checks before altering).
 
 -- Agregar columna para metadatos de filtros (JSON)
 ALTER TABLE powerbi_reports

@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const deleteButtons = document.querySelectorAll('[data-confirm-delete]');
     deleteButtons.forEach(button => {
         button.addEventListener('click', function(e) {
-            if (!confirm('¿Estás seguro de que deseas eliminar este elemento?')) {
+            if (!confirm(AIntranet.t('deleteConfirm'))) {
                 e.preventDefault();
             }
         });
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const fileInputs = document.querySelectorAll('input[type="file"]');
     fileInputs.forEach(input => {
         input.addEventListener('change', function() {
-            const fileName = this.files[0]?.name || 'Ningún archivo seleccionado';
+            const fileName = this.files[0]?.name || AIntranet.t('noFile');
             const label = this.nextElementSibling;
             if (label && label.classList.contains('custom-file-label')) {
                 label.textContent = fileName;

@@ -22,6 +22,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+*.mo
 
 # Flask
 instance/
@@ -53,11 +54,12 @@ static/uploads/*
 # Logs
 *.log
 
-# Internal documentation folder
-otros_documentos/
-
 # Claude Code
 .claude/
 
 # Playwright MCP
 .playwright-mcp/
+
+# Local tooling
+.venv/
+.pytest_cache/

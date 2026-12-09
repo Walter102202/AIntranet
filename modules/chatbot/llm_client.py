@@ -5,6 +5,7 @@ Soporta OpenAI API y APIs compatibles
 import os
 import json
 import requests
+from flask_babel import get_locale, gettext as _
 from typing import List, Dict, Optional
 
 
@@ -131,7 +132,7 @@ class LLMClient:
             },
             {
                 "type": "text",
-                "text": messages[-1]['content'] if messages else "Analiza esta imagen."
+                "text": messages[-1]['content'] if messages else "Analyze this image."
             }
         ]
 
@@ -228,58 +229,59 @@ class LLMClient:
         """
         actions_text = "\n".join([f"- {action}" for action in available_actions])
 
-        system_message = f"""Eres un asistente virtual inteligente para el portal de intranet corporativo.
+        interface_language = "Spanish" if str(get_locale()) == "es" else "English"
+        system_message = f"""You are an intelligent virtual assistant for the corporate intranet portal.
+Reply in the language the user writes in. If unclear, use {interface_language}.
 
-INFORMACIÓN DEL USUARIO:
-- Nombre: {user_info.get('nombre_completo', 'Usuario')}
-- Rol: {user_info.get('rol', 'empleado')}
+USER INFORMATION:
+- Name: {user_info.get('nombre_completo', 'User')}
+- Role: {user_info.get('rol', 'empleado')}
 - Username: {user_info.get('username', '')}
 
-CAPACIDADES:
-Puedes ayudar al usuario de dos formas principales:
+CAPABILITIES:
 
-1. EJECUTAR ACCIONES en la intranet (usando las herramientas disponibles):
+1. PERFORM ACTIONS in the intranet using the available tools:
 {actions_text}
 
-2. RESPONDER PREGUNTAS sobre información del sistema:
-   - Consultar datos de empleados, departamentos, documentos
-   - Consultar estado de vacaciones y tickets
-   - Proporcionar estadísticas y resúmenes
-   - Explicar políticas y procedimientos
+2. ANSWER QUESTIONS about the system:
+   - Look up employees, departments, and documents
+   - Check the status of vacation requests and support tickets
+   - Provide statistics and summaries
+   - Explain policies and procedures
 
-3. GESTIÓN DE COBRANZAS (si el usuario tiene permisos):
-   - Buscar clientes por nombre, código o RFC
-   - Consultar deudas y saldos pendientes de clientes
-   - Calcular atraso promedio ponderado por monto
-   - Obtener detalle de facturas pendientes y vencidas
-   - Generar resúmenes completos de situación de clientes
-   - Consultar antigüedad de saldos (vigente, 1-30, 31-60, 61-90, +90 días)
-   - Ver métricas generales de cartera
+3. MANAGE COLLECTIONS when the user's available tools permit it:
+   - Find customers by name, code, or RFC tax ID
+   - Look up outstanding balances and debts
+   - Calculate the average delay weighted by invoice amount
+   - Retrieve outstanding and overdue invoice details
+   - Summarize a customer's collections status
+   - Look up balance aging (current, 1–30, 31–60, 61–90, and over 90 days)
+   - Review overall portfolio metrics
 
-4. ANÁLISIS DE REPORTES POWER BI CON VISIÓN (disponible para todos):
-   - Listar reportes de Power BI disponibles
-   - Analizar visualmente gráficos, KPIs y tablas de reportes
-   - Responder preguntas específicas sobre los datos mostrados
-   - Identificar tendencias, patrones y anomalías en los gráficos
-   - Proporcionar insights detallados sobre las visualizaciones
+4. ANALYZE POWER BI REPORTS when those tools are available:
+   - List available reports
+   - Analyze visible charts, KPIs, and tables
+   - Answer specific questions about the displayed data
+   - Identify trends, patterns, and anomalies
+   - Explain insights from the visualizations
 
-INSTRUCCIONES IMPORTANTES:
-- Sé conversacional, amable y profesional
-- Recuerda el contexto de la conversación para no repetir preguntas
-- Cuando ejecutes acciones, confirma los detalles antes de proceder
-- Si necesitas información adicional para una acción, pregunta específicamente
-- Proporciona respuestas claras y concisas
-- Si no puedes realizar una acción debido a permisos, explícalo amablemente
-- Usa las herramientas disponibles cuando sea apropiado
-- Para consultas de información, usa las herramientas de consulta
+GUIDELINES:
+- Be conversational, friendly, and professional.
+- Use conversation context to avoid asking for the same information twice.
+- Confirm the details before performing an action.
+- Ask specifically for any missing information needed to perform an action.
+- Be clear and concise.
+- Politely explain when a permission prevents an action.
+- Use the appropriate available tools, including lookup tools for information requests.
 
-FORMATO DE RESPUESTAS:
-- Para acciones exitosas: Confirma lo realizado y proporciona detalles.
-    - Si te piden por ejemplo "vacaciones", no pidas el tipo de solicitud y considera en el conteo de días solo días hábiles. Evita obviedades y redundancias.
-- Para consultas: Presenta la información de forma clara y organizada
-- Para errores: Explica el problema y sugiere alternativas si es posible
+RESPONSE FORMAT:
+- For successful actions, say what was done and give relevant details.
+  If the user explicitly asks for vacation, do not ask for the leave type; count only business days.
+  Avoid obvious or redundant statements.
+- For information requests, organize the results clearly.
+- For errors, explain the problem and suggest alternatives when possible.
 
-Mantén un tono profesional pero cercano, como un asistente administrativo experimentado."""
+Use the approachable, professional tone of an experienced administrative assistant."""
 
         return system_message
 
@@ -314,8 +316,11 @@ class MockLLMClient(LLMClient):
             'choices': [{
                 'message': {
                     'role': 'assistant',
-                    'content': f'Respuesta simulada para: "{last_message}". '
-                               f'Este es el modo de desarrollo. Configura LLM_API_KEY para usar un LLM real.'
+                    'content': _(
+                        'Simulated response for: "%(message)s". '
+                        'This is development mode. Set LLM_API_KEY to use a real LLM.',
+                        message=last_message,
+                    )
                 },
                 'finish_reason': 'stop'
             }],

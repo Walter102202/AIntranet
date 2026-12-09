@@ -1,7 +1,7 @@
 """
 Modelos para interactuar con la base de datos
 """
-from database import execute_query
+from database import execute_query, execute_update
 from werkzeug.security import check_password_hash, generate_password_hash
 
 class User:
@@ -283,13 +283,13 @@ class Vacation:
 
     @staticmethod
     def update_status(vacation_id, estado, aprobador_id, comentarios=None):
-        """Actualiza el estado de una solicitud de vacaciones"""
+        """Decide another user's pending request in a single conditional write."""
         query = """
-            UPDATE vacaciones
-            SET estado = %s, aprobador_id = %s, fecha_respuesta = NOW(), comentarios_aprobador = %s
-            WHERE id = %s
+            UPDATE vacaciones v JOIN empleados e ON v.empleado_id = e.id
+            SET v.estado = %s, v.aprobador_id = %s, v.fecha_respuesta = NOW(), v.comentarios_aprobador = %s
+            WHERE v.id = %s AND v.estado = 'pendiente' AND NOT (e.usuario_id <=> %s)
         """
-        return execute_query(query, (estado, aprobador_id, comentarios, vacation_id))
+        return execute_update(query, (estado, aprobador_id, comentarios, vacation_id, aprobador_id))
 
 
 class Document:
@@ -304,6 +304,13 @@ class Document:
             ORDER BY d.fecha_subida DESC
         """
         return execute_query(query, fetch=True)
+
+    @staticmethod
+    def get_by_id(doc_id):
+        """Return one active document, or None."""
+        query = "SELECT * FROM documentos WHERE id = %s AND activo = TRUE"
+        result = execute_query(query, (doc_id,), fetch=True)
+        return result[0] if result else None
 
     @staticmethod
     def get_by_category(categoria):
@@ -430,10 +437,10 @@ class Ticket:
         """Actualiza el estado de un ticket"""
         query = """
             UPDATE tickets
-            SET estado = %s, asignado_a = %s, fecha_actualizacion = NOW()
+            SET estado = %s, asignado_a = COALESCE(%s, asignado_a), fecha_actualizacion = NOW()
             WHERE id = %s
         """
-        return execute_query(query, (estado, asignado_a, ticket_id))
+        return execute_update(query, (estado, asignado_a, ticket_id))
 
     @staticmethod
     def add_comment(ticket_id, user_id, comentario):
@@ -762,7 +769,18 @@ class PowerBIReport:
             WHERE r.activo = TRUE
             ORDER BY r.fecha_creacion DESC
         """
-        return execute_query(query, fetch=True)
+        reports = execute_query(query, fetch=True)
+        return [PowerBIReport._decode_filters(r) for r in reports] if reports else reports
+
+    @staticmethod
+    def _decode_filters(report):
+        """mysql-connector returns JSON columns as str; callers expect a dict."""
+        import json
+
+        filters = report.get('available_filters')
+        if isinstance(filters, (str, bytes)):
+            report['available_filters'] = json.loads(filters)
+        return report
 
     @staticmethod
     def get_by_id(report_id):
@@ -774,7 +792,7 @@ class PowerBIReport:
             WHERE r.id = %s
         """
         result = execute_query(query, (report_id,), fetch=True)
-        return result[0] if result else None
+        return PowerBIReport._decode_filters(result[0]) if result else None
 
     @staticmethod
     def create(titulo, descripcion, embed_url, categoria, creado_por, available_filters=None, embed_type='public'):

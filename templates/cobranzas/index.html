@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Módulo de Cobranzas - Portal Intranet{% endblock %}
+{% block title %}{{ _('Collections - Company Intranet') }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -35,9 +35,9 @@
     <div class="row mb-4">
         <div class="col">
             <h2>
-                <i class="bi bi-cash-stack"></i> Módulo de Cobranzas
+                <i class="bi bi-cash-stack"></i> {{ _('Collections Module') }}
             </h2>
-            <p class="text-muted">Gestión integral de cartera y análisis predictivo con Machine Learning</p>
+            <p class="text-muted">{{ _('Portfolio management and predictive analytics with machine learning') }}</p>
         </div>
     </div>
 
@@ -46,19 +46,19 @@
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard"
                     type="button" role="tab" aria-controls="dashboard" aria-selected="true">
-                <i class="bi bi-speedometer2"></i> Dashboard
+                <i class="bi bi-speedometer2"></i> {{ _('Dashboard') }}
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="clientes-tab" data-bs-toggle="tab" data-bs-target="#clientes"
                     type="button" role="tab" aria-controls="clientes" aria-selected="false">
-                <i class="bi bi-people"></i> Clientes
+                <i class="bi bi-people"></i> {{ _('Customers') }}
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="ml-results-tab" data-bs-toggle="tab" data-bs-target="#ml-results"
                     type="button" role="tab" aria-controls="ml-results" aria-selected="false">
-                <i class="bi bi-graph-up-arrow"></i> Resultados ML
+                <i class="bi bi-graph-up-arrow"></i> {{ _('ML Results') }}
             </button>
         </li>
     </ul>
@@ -73,7 +73,7 @@
                 <div class="col-md-3 mb-3">
                     <div class="card metric-card primary">
                         <div class="card-body">
-                            <p class="metric-label">Clientes con Saldo</p>
+                            <p class="metric-label">{{ _('Customers with a Balance') }}</p>
                             <p class="metric-value text-primary">{{ dashboard.total_clientes_con_saldo }}</p>
                         </div>
                     </div>
@@ -81,7 +81,7 @@
                 <div class="col-md-3 mb-3">
                     <div class="card metric-card warning">
                         <div class="card-body">
-                            <p class="metric-label">Facturas Pendientes</p>
+                            <p class="metric-label">{{ _('Outstanding Invoices') }}</p>
                             <p class="metric-value text-warning">{{ dashboard.total_facturas_pendientes }}</p>
                         </div>
                     </div>
@@ -89,7 +89,7 @@
                 <div class="col-md-3 mb-3">
                     <div class="card metric-card danger">
                         <div class="card-body">
-                            <p class="metric-label">Facturas Vencidas</p>
+                            <p class="metric-label">{{ _('Overdue Invoices') }}</p>
                             <p class="metric-value text-danger">{{ dashboard.facturas_vencidas }}</p>
                         </div>
                     </div>
@@ -97,7 +97,7 @@
                 <div class="col-md-3 mb-3">
                     <div class="card metric-card success">
                         <div class="card-body">
-                            <p class="metric-label">Cartera Total</p>
+                            <p class="metric-label">{{ _('Total Receivables') }}</p>
                             <p class="metric-value text-success">
                                 ${{ "{:,.2f}".format(dashboard.cartera_total) }}
                             </p>
@@ -107,7 +107,7 @@
                 {% else %}
                 <div class="col-12">
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> No hay datos de cobranza disponibles
+                        <i class="bi bi-info-circle"></i> {{ _('No collections data is available') }}
                     </div>
                 </div>
                 {% endif %}
@@ -118,13 +118,12 @@
                 <div class="col-md-6">
                     <div class="card">
                         <div class="card-header bg-danger text-white">
-                            <i class="bi bi-exclamation-triangle"></i> Cartera Vencida
+                            <i class="bi bi-exclamation-triangle"></i> {{ _('Overdue Receivables') }}
                         </div>
                         <div class="card-body">
                             <h3 class="text-danger">${{ "{:,.2f}".format(dashboard.cartera_vencida) }}</h3>
                             <p class="text-muted mb-0">
-                                {{ "{:.1f}".format((dashboard.cartera_vencida / dashboard.cartera_total * 100) if dashboard.cartera_total > 0 else 0) }}%
-                                del total de cartera
+                                {{ "{:.1f}".format((dashboard.cartera_vencida / dashboard.cartera_total * 100) if dashboard.cartera_total > 0 else 0) }}% {{ _('of total receivables') }}
                             </p>
                         </div>
                     </div>
@@ -132,15 +131,14 @@
                 <div class="col-md-6">
                     <div class="card">
                         <div class="card-header bg-success text-white">
-                            <i class="bi bi-check-circle"></i> Cartera Vigente
+                            <i class="bi bi-check-circle"></i> {{ _('Current Receivables') }}
                         </div>
                         <div class="card-body">
                             <h3 class="text-success">
                                 ${{ "{:,.2f}".format(dashboard.cartera_total - dashboard.cartera_vencida) }}
                             </h3>
                             <p class="text-muted mb-0">
-                                {{ "{:.1f}".format(((dashboard.cartera_total - dashboard.cartera_vencida) / dashboard.cartera_total * 100) if dashboard.cartera_total > 0 else 0) }}%
-                                del total de cartera
+                                {{ "{:.1f}".format(((dashboard.cartera_total - dashboard.cartera_vencida) / dashboard.cartera_total * 100) if dashboard.cartera_total > 0 else 0) }}% {{ _('of total receivables') }}
                             </p>
                         </div>
                     </div>
@@ -153,23 +151,23 @@
         <div class="tab-pane fade" id="clientes" role="tabpanel" aria-labelledby="clientes-tab">
             <div class="card">
                 <div class="card-header">
-                    <i class="bi bi-people"></i> Lista de Clientes
+                    <i class="bi bi-people"></i> {{ _('Customer List') }}
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
                         <input type="text" class="form-control" id="searchClientes"
-                               placeholder="Buscar por nombre, código o RFC...">
+                               placeholder="{{ _('Search by name, code, or RFC...') }}">
                     </div>
 
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th>Código</th>
-                                    <th>Razón Social</th>
+                                    <th>{{ _('Code') }}</th>
+                                    <th>{{ _('Legal Name') }}</th>
                                     <th>RFC</th>
-                                    <th>Límite Crédito</th>
-                                    <th>Acciones</th>
+                                    <th>{{ _('Credit Limit') }}</th>
+                                    <th>{{ _('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody id="clientesTableBody">
@@ -183,14 +181,14 @@
                                         <td>
                                             <a href="{{ url_for('cobranzas.detalle_cliente', codigo=cliente.codigo) }}"
                                                class="btn btn-sm btn-primary">
-                                                <i class="bi bi-eye"></i> Ver Detalle
+                                                <i class="bi bi-eye"></i> {{ _('View Details') }}
                                             </a>
                                         </td>
                                     </tr>
                                     {% endfor %}
                                 {% else %}
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted">No hay clientes registrados</td>
+                                        <td colspan="5" class="text-center text-muted">{{ _('There are no customers') }}</td>
                                     </tr>
                                 {% endif %}
                             </tbody>

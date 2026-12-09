@@ -19,6 +19,7 @@ def _get_pool():
                 pool_size=10,
                 pool_reset_session=True,
                 host=Config.DB_CONFIG['host'],
+                port=Config.DB_CONFIG['port'],
                 user=Config.DB_CONFIG['user'],
                 password=Config.DB_CONFIG['password'],
                 database=Config.DB_CONFIG['database']
@@ -28,6 +29,15 @@ def _get_pool():
             logger.error(f"Error al crear pool de conexiones MySQL: {e}")
             return None
     return _connection_pool
+
+
+def reset_pool() -> None:
+    """Forget the connection pool so the next query builds a new one from Config.
+
+    Tests call it after pointing Config.DB_CONFIG at the test database.
+    """
+    global _connection_pool
+    _connection_pool = None
 
 
 def get_db_connection():
@@ -85,6 +95,31 @@ def execute_query(query, params=None, fetch=None):
             logger.debug(f"Query: {query[:200]}...")
             if params:
                 logger.debug(f"Params: {len(params)} parámetros")
+        connection.rollback()
+        return None
+    finally:
+        if connection.is_connected():
+            cursor.close()
+            connection.close()
+
+
+def execute_update(query, params=None):
+    """Run an UPDATE or DELETE and return the number of rows it changed, or None on error.
+
+    execute_query returns lastrowid, which is always 0 for an UPDATE, so it
+    cannot tell a successful update from one that matched no row.
+    """
+    connection = get_db_connection()
+    if connection is None:
+        return None
+
+    cursor = connection.cursor()
+    try:
+        cursor.execute(query, params or ())
+        connection.commit()
+        return cursor.rowcount
+    except Error as e:
+        logger.error(f"Error al ejecutar query: {e}")
         connection.rollback()
         return None
     finally:

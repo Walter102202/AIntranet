@@ -1,4 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash, session, current_app
+from flask_babel import gettext as _
+from i18n import SUPPORTED_LOCALES
 from modules.auth import auth_bp
 from models import User, Employee, Department
 from functools import wraps
@@ -21,13 +23,13 @@ def validate_password_strength(password):
     Retorna (bool, str) - (es_valida, mensaje_error)
     """
     if len(password) < 8:
-        return False, 'La contraseña debe tener al menos 8 caracteres'
+        return False, _('The password must be at least 8 characters long')
     if not re.search(r'[A-Z]', password):
-        return False, 'La contraseña debe contener al menos una letra mayúscula'
+        return False, _('The password must contain at least one uppercase letter')
     if not re.search(r'[a-z]', password):
-        return False, 'La contraseña debe contener al menos una letra minúscula'
+        return False, _('The password must contain at least one lowercase letter')
     if not re.search(r'[0-9]', password):
-        return False, 'La contraseña debe contener al menos un número'
+        return False, _('The password must contain at least one number')
     return True, ''
 
 def login_required(f):
@@ -35,7 +37,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            flash('Debes iniciar sesión para acceder a esta página', 'warning')
+            flash(_('You must sign in to access this page'), 'warning')
             return redirect(url_for('auth.login'))
         return f(*args, **kwargs)
     return decorated_function
@@ -45,12 +47,12 @@ def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            flash('Debes iniciar sesión para acceder a esta página', 'warning')
+            flash(_('You must sign in to access this page'), 'warning')
             return redirect(url_for('auth.login'))
 
         user = User.get_by_id(session['user_id'])
         if not user or user['rol'] != 'admin':
-            flash('No tienes permisos para acceder a esta página', 'danger')
+            flash(_('You do not have permission to access this page'), 'danger')
             return redirect(url_for('dashboard'))
         return f(*args, **kwargs)
     return decorated_function
@@ -67,7 +69,7 @@ def login():
         remember_me = request.form.get('remember_me')  # Capturar checkbox
 
         if not username or not password:
-            flash('Por favor completa todos los campos', 'danger')
+            flash(_('Please complete all fields'), 'danger')
             return render_template('login.html')
 
         user = User.get_by_username(username)
@@ -85,19 +87,22 @@ def login():
             User.update_last_access(user['id'])
             log_action('login', 'usuario', user['id'], resultado='exito')
 
-            flash(f'¡Bienvenido, {user["nombre_completo"]}!', 'success')
+            flash(_('Welcome, %(name)s!', name=user['nombre_completo']), 'success')
             return redirect(url_for('dashboard'))
         else:
             log_action('login_fallido', 'usuario', detalles={'username': username}, resultado='error')
-            flash('Usuario o contraseña incorrectos', 'danger')
+            flash(_('Incorrect username or password'), 'danger')
 
     return render_template('login.html')
 
 @auth_bp.route('/logout')
 def logout():
     """Cerrar sesión"""
+    lang = session.get('lang')
     session.clear()
-    flash('Has cerrado sesión exitosamente', 'info')
+    if lang in SUPPORTED_LOCALES:
+        session['lang'] = lang
+    flash(_('You have signed out successfully'), 'info')
     return redirect(url_for('auth.login'))
 
 @auth_bp.route('/users')
@@ -105,7 +110,7 @@ def logout():
 def users_list():
     """Lista de usuarios (solo para admins)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para acceder a esta página', 'danger')
+        flash(_('You do not have permission to access this page'), 'danger')
         return redirect(url_for('dashboard'))
 
     active_users = User.get_all()
@@ -117,7 +122,7 @@ def users_list():
 def user_create():
     """Crear nuevo usuario (solo para admins)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para crear usuarios', 'danger')
+        flash(_('You do not have permission to create users'), 'danger')
         return redirect(url_for('dashboard'))
 
     departments = Department.get_all()
@@ -134,11 +139,11 @@ def user_create():
 
         # Validaciones
         if not all([username, password, email, nombre_completo, rol, departamento_id, cargo]):
-            flash('Todos los campos son obligatorios', 'danger')
+            flash(_('All fields are required'), 'danger')
             return render_template('auth/user_create.html', departments=departments)
 
         if password != confirm_password:
-            flash('Las contraseñas no coinciden', 'danger')
+            flash(_('The passwords do not match'), 'danger')
             return render_template('auth/user_create.html', departments=departments)
 
         is_valid, error_msg = validate_password_strength(password)
@@ -149,22 +154,22 @@ def user_create():
         # Verificar si el usuario ya existe
         existing_user = User.get_by_username(username)
         if existing_user:
-            flash('El nombre de usuario ya está en uso', 'danger')
+            flash(_('This username is already taken'), 'danger')
             return render_template('auth/user_create.html', departments=departments)
 
         # Crear el usuario
         try:
             user_id = User.create(username, password, email, nombre_completo, rol)
-            if user_id:
-                Employee.create_from_user(user_id, username, email, nombre_completo, rol,
-                                        int(departamento_id), cargo)
-                flash(f'Usuario y empleado creados exitosamente para {username}', 'success')
-            else:
-                flash(f'Usuario {username} creado exitosamente', 'success')
+            if not user_id:
+                flash(_('Could not create the user account'), 'danger')
+                return render_template('auth/user_create.html', departments=departments)
+            Employee.create_from_user(user_id, username, email, nombre_completo, rol,
+                                      int(departamento_id), cargo)
+            flash(_('User and employee created successfully for %(username)s', username=username), 'success')
             log_action('crear_usuario', 'usuario', user_id, detalles={'username': username, 'rol': rol})
             return redirect(url_for('auth.users_list'))
         except Exception as e:
-            flash(f'Error al crear usuario: {str(e)}', 'danger')
+            flash(_('Could not create the user: %(error)s', error=str(e)), 'danger')
             return render_template('auth/user_create.html', departments=departments)
 
     return render_template('auth/user_create.html', departments=departments)
@@ -174,12 +179,12 @@ def user_create():
 def user_edit(user_id):
     """Editar usuario (solo para admins)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para editar usuarios', 'danger')
+        flash(_('You do not have permission to edit users'), 'danger')
         return redirect(url_for('dashboard'))
 
     user = User.get_by_id(user_id)
     if not user:
-        flash('Usuario no encontrado', 'danger')
+        flash(_('User not found'), 'danger')
         return redirect(url_for('auth.users_list'))
 
     # Obtener empleado asociado y departamentos
@@ -197,13 +202,13 @@ def user_edit(user_id):
 
         # Validaciones
         if not all([email, nombre_completo, rol, departamento_id, cargo]):
-            flash('Todos los campos son obligatorios', 'danger')
+            flash(_('All fields are required'), 'danger')
             return render_template('auth/user_edit.html', user=user, employee=employee, departments=departments)
 
         # Si se proporciona nueva contraseña, validarla
         if new_password:
             if new_password != confirm_password:
-                flash('Las contraseñas no coinciden', 'danger')
+                flash(_('The passwords do not match'), 'danger')
                 return render_template('auth/user_edit.html', user=user, employee=employee, departments=departments)
 
             is_valid, error_msg = validate_password_strength(new_password)
@@ -224,10 +229,10 @@ def user_edit(user_id):
                 Employee.create_from_user(user_id, user['username'], email, nombre_completo, rol,
                                         int(departamento_id), cargo)
 
-            flash('Usuario y empleado actualizados exitosamente', 'success')
+            flash(_('User and employee updated successfully'), 'success')
             return redirect(url_for('auth.users_list'))
         except Exception as e:
-            flash(f'Error al actualizar usuario: {str(e)}', 'danger')
+            flash(_('Could not update the user: %(error)s', error=str(e)), 'danger')
             return render_template('auth/user_edit.html', user=user, employee=employee, departments=departments)
 
     return render_template('auth/user_edit.html', user=user, employee=employee, departments=departments)
@@ -237,20 +242,20 @@ def user_edit(user_id):
 def user_deactivate(user_id):
     """Desactivar usuario (solo para admins)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para desactivar usuarios', 'danger')
+        flash(_('You do not have permission to deactivate users'), 'danger')
         return redirect(url_for('dashboard'))
 
     # No permitir desactivar el propio usuario
     if user_id == session.get('user_id'):
-        flash('No puedes desactivar tu propio usuario', 'danger')
+        flash(_('You cannot deactivate your own account'), 'danger')
         return redirect(url_for('auth.users_list'))
 
     try:
         User.deactivate(user_id)
         log_action('desactivar_usuario', 'usuario', user_id)
-        flash('Usuario desactivado exitosamente', 'success')
+        flash(_('User deactivated successfully'), 'success')
     except Exception as e:
-        flash(f'Error al desactivar usuario: {str(e)}', 'danger')
+        flash(_('Could not deactivate the user: %(error)s', error=str(e)), 'danger')
 
     return redirect(url_for('auth.users_list'))
 
@@ -259,15 +264,15 @@ def user_deactivate(user_id):
 def user_activate(user_id):
     """Activar usuario (solo para admins)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para activar usuarios', 'danger')
+        flash(_('You do not have permission to activate users'), 'danger')
         return redirect(url_for('dashboard'))
 
     try:
         User.activate(user_id)
         log_action('activar_usuario', 'usuario', user_id)
-        flash('Usuario activado exitosamente', 'success')
+        flash(_('User activated successfully'), 'success')
     except Exception as e:
-        flash(f'Error al activar usuario: {str(e)}', 'danger')
+        flash(_('Could not activate the user: %(error)s', error=str(e)), 'danger')
 
     return redirect(url_for('auth.users_list'))
 
@@ -279,7 +284,7 @@ def microsoft_login():
     """Iniciar sesión con Microsoft"""
     # Verificar que las credenciales estén configuradas
     if not current_app.config['MICROSOFT_CLIENT_ID'] or not current_app.config['MICROSOFT_CLIENT_SECRET']:
-        flash('La autenticación con Microsoft no está configurada', 'danger')
+        flash(_('Microsoft authentication is not configured'), 'danger')
         return redirect(url_for('auth.login'))
 
     # Crear cliente MSAL
@@ -308,7 +313,7 @@ def microsoft_callback():
     """Callback de Microsoft OAuth"""
     # Verificar state para CSRF protection
     if request.args.get('state') != session.get('oauth_state'):
-        flash('Error de autenticación: estado inválido', 'danger')
+        flash(_('Authentication error: invalid state'), 'danger')
         return redirect(url_for('auth.login'))
 
     # Limpiar state
@@ -316,14 +321,14 @@ def microsoft_callback():
 
     # Verificar si hay error en la respuesta
     if 'error' in request.args:
-        error_description = request.args.get('error_description', 'Error desconocido')
-        flash(f'Error de autenticación de Microsoft: {error_description}', 'danger')
+        error_description = request.args.get('error_description') or _('Unknown error')
+        flash(_('Microsoft authentication error: %(error_description)s', error_description=error_description), 'danger')
         return redirect(url_for('auth.login'))
 
     # Obtener código de autorización
     code = request.args.get('code')
     if not code:
-        flash('Error de autenticación: código no recibido', 'danger')
+        flash(_('Authentication error: no code received'), 'danger')
         return redirect(url_for('auth.login'))
 
     # Crear cliente MSAL
@@ -342,7 +347,7 @@ def microsoft_callback():
         )
 
         if 'error' in result:
-            flash(f'Error al obtener token: {result.get("error_description")}', 'danger')
+            flash(_('Could not retrieve the token: %(error)s', error=result.get('error_description')), 'danger')
             return redirect(url_for('auth.login'))
 
         # Obtener información del usuario
@@ -353,12 +358,12 @@ def microsoft_callback():
         email_verified = user_info.get('email_verified', user_info.get('verified_primary_email'))
 
         if not oauth_id or not email:
-            flash('Error: No se pudo obtener información del usuario', 'danger')
+            flash(_('Error: Could not retrieve user information'), 'danger')
             return redirect(url_for('auth.login'))
 
         # Verificar que el email esté verificado (equivalente al check de Google)
         if email_verified is False:
-            flash('Error: El email de Microsoft no está verificado', 'danger')
+            flash(_('Error: The Microsoft email address is not verified'), 'danger')
             return redirect(url_for('auth.login'))
 
         # Buscar usuario existente por OAuth
@@ -369,7 +374,7 @@ def microsoft_callback():
             user = User.get_by_email(email)
             if user:
                 # Usuario existe con el mismo email pero sin OAuth - actualizar o informar
-                flash('Ya existe una cuenta con este email. Por favor contacta al administrador.', 'warning')
+                flash(_('An account with this email address already exists. Please contact the administrator.'), 'warning')
                 return redirect(url_for('auth.login'))
 
         # Si no existe, crear nuevo usuario
@@ -382,10 +387,10 @@ def microsoft_callback():
             )
 
             if not user:
-                flash('Error al crear cuenta de usuario', 'danger')
+                flash(_('Could not create the user account'), 'danger')
                 return redirect(url_for('auth.login'))
 
-            flash(f'Cuenta creada exitosamente. ¡Bienvenido, {nombre_completo}!', 'success')
+            flash(_('Account created successfully. Welcome, %(name)s!', name=nombre_completo), 'success')
 
         # Crear sesión
         session['user_id'] = user['id']
@@ -395,11 +400,11 @@ def microsoft_callback():
 
         User.update_last_access(user['id'])
 
-        flash(f'¡Bienvenido, {user["nombre_completo"]}!', 'success')
+        flash(_('Welcome, %(name)s!', name=user['nombre_completo']), 'success')
         return redirect(url_for('dashboard'))
 
     except Exception as e:
-        flash(f'Error en la autenticación: {str(e)}', 'danger')
+        flash(_('Authentication error: %(error)s', error=str(e)), 'danger')
         return redirect(url_for('auth.login'))
 
 
@@ -408,7 +413,7 @@ def google_login():
     """Iniciar sesión con Google"""
     # Verificar que las credenciales estén configuradas
     if not current_app.config['GOOGLE_CLIENT_ID'] or not current_app.config['GOOGLE_CLIENT_SECRET']:
-        flash('La autenticación con Google no está configurada', 'danger')
+        flash(_('Google authentication is not configured'), 'danger')
         return redirect(url_for('auth.login'))
 
     # Generar state para CSRF protection
@@ -434,7 +439,7 @@ def google_login():
     )
 
     # Generar URL de autorización
-    auth_url, _ = flow.authorization_url(
+    auth_url, _state = flow.authorization_url(
         prompt='consent',
         state=state
     )
@@ -447,7 +452,7 @@ def google_callback():
     """Callback de Google OAuth"""
     # Verificar state para CSRF protection
     if request.args.get('state') != session.get('oauth_state'):
-        flash('Error de autenticación: estado inválido', 'danger')
+        flash(_('Authentication error: invalid state'), 'danger')
         return redirect(url_for('auth.login'))
 
     # Limpiar state
@@ -455,8 +460,8 @@ def google_callback():
 
     # Verificar si hay error en la respuesta
     if 'error' in request.args:
-        error_description = request.args.get('error', 'Error desconocido')
-        flash(f'Error de autenticación de Google: {error_description}', 'danger')
+        error_description = request.args.get('error') or _('Unknown error')
+        flash(_('Google authentication error: %(error_description)s', error_description=error_description), 'danger')
         return redirect(url_for('auth.login'))
 
     # Crear configuración del cliente OAuth
@@ -498,11 +503,11 @@ def google_callback():
         email_verified = id_info.get('email_verified', False)
 
         if not oauth_id or not email:
-            flash('Error: No se pudo obtener información del usuario', 'danger')
+            flash(_('Error: Could not retrieve user information'), 'danger')
             return redirect(url_for('auth.login'))
 
         if not email_verified:
-            flash('Error: El email de Google no está verificado', 'danger')
+            flash(_('Error: The Google email address is not verified'), 'danger')
             return redirect(url_for('auth.login'))
 
         # Buscar usuario existente por OAuth
@@ -513,7 +518,7 @@ def google_callback():
             user = User.get_by_email(email)
             if user:
                 # Usuario existe con el mismo email pero sin OAuth - actualizar o informar
-                flash('Ya existe una cuenta con este email. Por favor contacta al administrador.', 'warning')
+                flash(_('An account with this email address already exists. Please contact the administrator.'), 'warning')
                 return redirect(url_for('auth.login'))
 
         # Si no existe, crear nuevo usuario
@@ -526,10 +531,10 @@ def google_callback():
             )
 
             if not user:
-                flash('Error al crear cuenta de usuario', 'danger')
+                flash(_('Could not create the user account'), 'danger')
                 return redirect(url_for('auth.login'))
 
-            flash(f'Cuenta creada exitosamente. ¡Bienvenido, {nombre_completo}!', 'success')
+            flash(_('Account created successfully. Welcome, %(name)s!', name=nombre_completo), 'success')
 
         # Crear sesión
         session['user_id'] = user['id']
@@ -539,9 +544,9 @@ def google_callback():
 
         User.update_last_access(user['id'])
 
-        flash(f'¡Bienvenido, {user["nombre_completo"]}!', 'success')
+        flash(_('Welcome, %(name)s!', name=user['nombre_completo']), 'success')
         return redirect(url_for('dashboard'))
 
     except Exception as e:
-        flash(f'Error en la autenticación: {str(e)}', 'danger')
+        flash(_('Authentication error: %(error)s', error=str(e)), 'danger')
         return redirect(url_for('auth.login'))

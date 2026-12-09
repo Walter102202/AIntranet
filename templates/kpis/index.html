@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}KPIs - Power BI{% endblock %}
+{% block title %}{{ _('KPIs - Power BI') }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -29,13 +29,13 @@
 <div class="container-fluid mt-4">
     <div class="row mb-4">
         <div class="col">
-            <h2><i class="bi bi-graph-up"></i> KPIs y Reportes Power BI</h2>
-            <p class="text-muted">Visualiza y analiza los indicadores clave de desempeño</p>
+            <h2><i class="bi bi-graph-up"></i> {{ _('KPIs and Power BI Reports') }}</h2>
+            <p class="text-muted">{{ _('View and analyze key performance indicators') }}</p>
         </div>
         <div class="col-auto">
             {% if session.get('rol') == 'admin' %}
             <a href="{{ url_for('kpis.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Agregar Reporte
+                <i class="bi bi-plus-circle"></i> {{ _('Add Report') }}
             </a>
             {% endif %}
         </div>
@@ -46,7 +46,7 @@
             {% for category, message in messages %}
             <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Close') }}"></button>
             </div>
             {% endfor %}
         {% endif %}
@@ -70,23 +70,23 @@
                             else 'warning' if report.categoria == 'operaciones'
                             else 'info' if report.categoria == 'rrhh'
                             else 'secondary'
-                        }}">{{ report.categoria }}</span>
+                        }}">{{ report.categoria|label }}</span>
                     </div>
 
                     {% if report.descripcion %}
                     <p class="card-text text-muted small">{{ report.descripcion[:100] }}{{ '...' if report.descripcion|length > 100 else '' }}</p>
                     {% else %}
-                    <p class="card-text text-muted small fst-italic">Sin descripción</p>
+                    <p class="card-text text-muted small fst-italic">{{ _('No description') }}</p>
                     {% endif %}
 
                     <div class="border-top pt-3 mt-3">
                         <small class="text-muted">
-                            <i class="bi bi-calendar3"></i> Creado: {{ report.fecha_creacion.strftime('%d/%m/%Y') if report.fecha_creacion else 'N/A' }}
+                            <i class="bi bi-calendar3"></i> {{ _('Created:') }} {{ report.fecha_creacion.strftime('%d/%m/%Y') if report.fecha_creacion else 'N/A' }}
                         </small>
                         {% if report.creador_nombre %}
                         <br>
                         <small class="text-muted">
-                            <i class="bi bi-person"></i> Por: {{ report.creador_nombre }}
+                            <i class="bi bi-person"></i> {{ _('By:') }} {{ report.creador_nombre }}
                         </small>
                         {% endif %}
                     </div>
@@ -94,21 +94,21 @@
                 <div class="card-footer bg-white border-top">
                     <div class="d-flex justify-content-between align-items-center">
                         <a href="{{ url_for('kpis.view', report_id=report.id) }}" class="btn btn-success btn-sm">
-                            <i class="bi bi-eye"></i> Ver Reporte
+                            <i class="bi bi-eye"></i> {{ _('View Report') }}
                         </a>
                         {% if session.get('rol') == 'admin' %}
                         <div class="btn-group" role="group">
                             <a href="{{ url_for('kpis.edit', report_id=report.id) }}"
                                class="btn btn-outline-primary btn-sm"
-                               title="Editar">
+                               title="{{ _('Edit') }}">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <form action="{{ url_for('kpis.delete', report_id=report.id) }}"
                                   method="POST"
                                   class="d-inline"
-                                  onsubmit="return confirm('¿Estás seguro de eliminar este reporte?')">
+                                  onsubmit="return confirm(AIntranet.t('deleteReportConfirm'))">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="{{ _('Delete') }}">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </form>
@@ -126,13 +126,13 @@
             <div class="card shadow-sm">
                 <div class="card-body text-center py-5">
                     <i class="bi bi-inbox" style="font-size: 4rem; color: #6c757d;"></i>
-                    <h4 class="mt-3 mb-2">No hay reportes disponibles</h4>
+                    <h4 class="mt-3 mb-2">{{ _('No reports available') }}</h4>
                     <p class="text-muted">
-                        No hay reportes de Power BI configurados en el sistema.
+                        {{ _('There are no Power BI reports configured.') }}
                     </p>
                     {% if session.get('rol') == 'admin' %}
                     <a href="{{ url_for('kpis.create') }}" class="btn btn-primary mt-3">
-                        <i class="bi bi-plus-circle"></i> Crear el primer reporte
+                        <i class="bi bi-plus-circle"></i> {{ _('Create the first report') }}
                     </a>
                     {% endif %}
                 </div>

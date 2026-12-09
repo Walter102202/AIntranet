@@ -3,8 +3,16 @@ Herramientas y acciones disponibles para el chatbot
 Define las funciones que el LLM puede llamar para ejecutar acciones
 """
 import json
+import secrets
+from flask_babel import get_locale, gettext as _
 from datetime import datetime, timedelta, date
 from models import User, Employee, Department, Vacation, Document, Announcement, Ticket, Cliente, Factura, Pago, CobranzaSeguimiento, Cobranza
+from config import Config
+from modules.chatbot.permissions import can_use, tools_for_role
+from vacation_dates import business_days
+
+
+CREATE_USER_FIELDS = ('username', 'email', 'nombre_completo', 'rol')
 
 
 def convert_datetime_to_str(obj):
@@ -45,75 +53,11 @@ class ChatbotTools:
         self.user_role = user_info['rol']
 
     def get_available_tools(self):
-        """
-        Retorna las herramientas disponibles según el rol del usuario
-        en formato de OpenAI function calling
-
-        Returns:
-            list: Lista de herramientas disponibles
-        """
-        tools = []
-
-        # Herramientas de consulta (disponibles para todos)
-        tools.extend([
-            self._get_employees_info_tool(),
-            self._get_departments_info_tool(),
-            self._get_documents_info_tool(),
-            self._get_my_vacations_tool(),
-            self._get_my_tickets_tool(),
-            self._get_announcements_tool(),
-        ])
-
-        # Herramientas de PowerBI con Visión (disponibles para todos)
-        tools.extend([
-            self._list_powerbi_reports_tool(),
-            self._analyze_powerbi_report_tool(),
-            self._get_powerbi_report_filters_tool(),
-        ])
-
-        # Herramientas de acción para empleados
-        tools.extend([
-            self._request_vacation_tool(),
-            self._create_ticket_tool(),
-        ])
-
-        # Herramientas adicionales para RRHH
-        if self.user_role in ['admin', 'rrhh']:
-            tools.extend([
-                self._get_all_vacations_tool(),
-                self._approve_vacation_tool(),
-                self._reject_vacation_tool(),
-            ])
-
-        # Herramientas adicionales para Soporte
-        if self.user_role in ['admin', 'soporte']:
-            tools.extend([
-                self._get_all_tickets_tool(),
-                self._update_ticket_status_tool(),
-                self._assign_ticket_tool(),
-            ])
-
-        # Herramientas adicionales para Admin
-        if self.user_role == 'admin':
-            tools.extend([
-                self._create_user_tool(),
-                self._create_announcement_tool(),
-                self._get_system_stats_tool(),
-            ])
-
-        # Herramientas de Cobranzas (disponibles para admin y cobranzas)
-        if self.user_role in ['admin', 'rrhh', 'soporte']:
-            tools.extend([
-                self._buscar_cliente_tool(),
-                self._get_deuda_cliente_tool(),
-                self._get_atraso_promedio_ponderado_tool(),
-                self._get_facturas_cliente_tool(),
-                self._get_resumen_cliente_tool(),
-                self._get_antiguedad_saldos_tool(),
-                self._get_dashboard_cobranzas_tool(),
-            ])
-
-        return tools
+        """Return the allowed tools in OpenAI function calling format."""
+        return [
+            getattr(self, f'_{name}_tool')()
+            for name in tools_for_role(self.user_role, Config.POWERBI_ENABLED)
+        ]
 
     def execute_tool(self, tool_name, arguments):
         """
@@ -126,6 +70,9 @@ class ChatbotTools:
         Returns:
             dict: Resultado de la ejecución
         """
+        if not can_use(self.user_role, tool_name, Config.POWERBI_ENABLED):
+            return {'success': False, 'error': _('You do not have permission to use this action.')}
+
         # Mapeo de nombres de herramientas a métodos
         tool_map = {
             'get_employees_info': self._execute_get_employees_info,
@@ -160,7 +107,7 @@ class ChatbotTools:
         }
 
         if tool_name not in tool_map:
-            return {'success': False, 'error': f'Herramienta "{tool_name}" no encontrada'}
+            return {'success': False, 'error': _('Tool "%(tool_name)s" not found', tool_name=tool_name)}
 
         try:
             result = tool_map[tool_name](arguments)
@@ -177,13 +124,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_employees_info",
-                "description": "Obtiene información sobre empleados. Puede buscar por nombre o listar todos.",
+                "description": "Retrieves employee information. Search by name or list all employees.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "search_term": {
                             "type": "string",
-                            "description": "Término de búsqueda (nombre, cargo, email). Opcional."
+                            "description": "Optional search term (name, job title, or email address)."
                         }
                     }
                 }
@@ -195,7 +142,7 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_departments_info",
-                "description": "Obtiene información sobre los departamentos de la empresa.",
+                "description": "Retrieves information about company departments.",
                 "parameters": {"type": "object", "properties": {}}
             }
         }
@@ -205,13 +152,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_documents_info",
-                "description": "Consulta documentos corporativos disponibles. Puede filtrar por categoría.",
+                "description": "Lists available corporate documents. Optionally filter by category.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "categoria": {
                             "type": "string",
-                            "description": "Categoría de documentos",
+                            "description": "Document category",
                             "enum": ["politicas", "procedimientos", "manuales", "formularios", "otros"]
                         }
                     }
@@ -224,7 +171,7 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_my_vacations",
-                "description": "Obtiene las solicitudes de vacaciones del usuario actual.",
+                "description": "Retrieves the current user's vacation requests.",
                 "parameters": {"type": "object", "properties": {}}
             }
         }
@@ -234,7 +181,7 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_my_tickets",
-                "description": "Obtiene los tickets de soporte creados por el usuario actual.",
+                "description": "Retrieves support tickets created by the current user.",
                 "parameters": {"type": "object", "properties": {}}
             }
         }
@@ -244,13 +191,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_announcements",
-                "description": "Obtiene los anuncios activos de la intranet.",
+                "description": "Retrieves active intranet announcements.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "limit": {
                             "type": "integer",
-                            "description": "Número máximo de anuncios a retornar (default: 5)"
+                            "description": "Maximum number of announcements to return (default: 5)"
                         }
                     }
                 }
@@ -262,26 +209,26 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "request_vacation",
-                "description": "Solicita vacaciones o permisos para el usuario actual.",
+                "description": "Requests vacation or leave for the current user.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "fecha_inicio": {
                             "type": "string",
-                            "description": "Fecha de inicio en formato YYYY-MM-DD"
+                            "description": "Start date in YYYY-MM-DD format"
                         },
                         "fecha_fin": {
                             "type": "string",
-                            "description": "Fecha de fin en formato YYYY-MM-DD"
+                            "description": "End date in YYYY-MM-DD format"
                         },
                         "tipo": {
                             "type": "string",
-                            "description": "Tipo de solicitud",
+                            "description": "Type of leave",
                             "enum": ["vacaciones", "permiso", "licencia_medica", "otro"]
                         },
                         "motivo": {
                             "type": "string",
-                            "description": "Motivo de la solicitud"
+                            "description": "Reason for the request"
                         }
                     },
                     "required": ["fecha_inicio", "fecha_fin", "tipo"]
@@ -294,26 +241,26 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "create_ticket",
-                "description": "Crea un nuevo ticket de soporte.",
+                "description": "Creates a support ticket.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "titulo": {
                             "type": "string",
-                            "description": "Título del ticket"
+                            "description": "Ticket title"
                         },
                         "descripcion": {
                             "type": "string",
-                            "description": "Descripción detallada del problema"
+                            "description": "Detailed description of the issue"
                         },
                         "categoria": {
                             "type": "string",
-                            "description": "Categoría del ticket",
+                            "description": "Ticket category",
                             "enum": ["ti", "rrhh", "mantenimiento", "administrativo", "otro"]
                         },
                         "prioridad": {
                             "type": "string",
-                            "description": "Prioridad del ticket",
+                            "description": "Ticket priority",
                             "enum": ["baja", "media", "alta", "urgente"]
                         }
                     },
@@ -327,13 +274,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_all_vacations",
-                "description": "Obtiene todas las solicitudes de vacaciones (solo RRHH/Admin).",
+                "description": "Retrieves all vacation requests (HR and administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "estado": {
                             "type": "string",
-                            "description": "Filtrar por estado",
+                            "description": "Filter by status",
                             "enum": ["pendiente", "aprobada", "rechazada", "cancelada"]
                         }
                     }
@@ -346,17 +293,17 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "approve_vacation",
-                "description": "Aprueba una solicitud de vacaciones (solo RRHH/Admin).",
+                "description": "Approves a vacation request (HR and administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "vacation_id": {
                             "type": "integer",
-                            "description": "ID de la solicitud de vacaciones"
+                            "description": "Vacation request ID"
                         },
                         "comentarios": {
                             "type": "string",
-                            "description": "Comentarios del aprobador (opcional)"
+                            "description": "Approver comments (optional)"
                         }
                     },
                     "required": ["vacation_id"]
@@ -369,17 +316,17 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "reject_vacation",
-                "description": "Rechaza una solicitud de vacaciones (solo RRHH/Admin).",
+                "description": "Rejects a vacation request (HR and administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "vacation_id": {
                             "type": "integer",
-                            "description": "ID de la solicitud de vacaciones"
+                            "description": "Vacation request ID"
                         },
                         "comentarios": {
                             "type": "string",
-                            "description": "Motivo del rechazo"
+                            "description": "Reason for rejection"
                         }
                     },
                     "required": ["vacation_id", "comentarios"]
@@ -392,13 +339,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_all_tickets",
-                "description": "Obtiene todos los tickets de soporte (solo Soporte/Admin).",
+                "description": "Retrieves all support tickets (Support and administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "estado": {
                             "type": "string",
-                            "description": "Filtrar por estado",
+                            "description": "Filter by status",
                             "enum": ["abierto", "en_proceso", "resuelto", "cerrado"]
                         }
                     }
@@ -411,17 +358,17 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "update_ticket_status",
-                "description": "Actualiza el estado de un ticket (solo Soporte/Admin).",
+                "description": "Updates a ticket's status (Support and administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "ticket_id": {
                             "type": "integer",
-                            "description": "ID del ticket"
+                            "description": "Ticket ID"
                         },
                         "estado": {
                             "type": "string",
-                            "description": "Nuevo estado",
+                            "description": "New status",
                             "enum": ["abierto", "en_proceso", "resuelto", "cerrado"]
                         }
                     },
@@ -435,17 +382,17 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "assign_ticket",
-                "description": "Asigna un ticket a un usuario (solo Soporte/Admin).",
+                "description": "Assigns a ticket to a user (Support and administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "ticket_id": {
                             "type": "integer",
-                            "description": "ID del ticket"
+                            "description": "Ticket ID"
                         },
                         "assigned_to": {
                             "type": "integer",
-                            "description": "ID del usuario al que se asigna"
+                            "description": "Assignee's user ID"
                         }
                     },
                     "required": ["ticket_id", "assigned_to"]
@@ -458,21 +405,20 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "create_user",
-                "description": "Crea un nuevo usuario en el sistema (solo Admin).",
+                "description": "Creates a user account (administrators only). Do not request or include a password; an administrator sets it in the web user edit form.",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "username": {"type": "string", "description": "Nombre de usuario"},
-                        "password": {"type": "string", "description": "Contraseña"},
-                        "email": {"type": "string", "description": "Email"},
-                        "nombre_completo": {"type": "string", "description": "Nombre completo"},
+                        "username": {"type": "string", "description": "Username"},
+                        "email": {"type": "string", "description": "Email address"},
+                        "nombre_completo": {"type": "string", "description": "Full name"},
                         "rol": {
                             "type": "string",
-                            "description": "Rol del usuario",
+                            "description": "User role",
                             "enum": ["admin", "empleado", "rrhh", "soporte"]
                         }
                     },
-                    "required": ["username", "password", "email", "nombre_completo", "rol"]
+                    "required": list(CREATE_USER_FIELDS)
                 }
             }
         }
@@ -482,20 +428,20 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "create_announcement",
-                "description": "Crea un nuevo anuncio en la intranet (solo Admin).",
+                "description": "Creates an intranet announcement (administrators only).",
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "titulo": {"type": "string", "description": "Título del anuncio"},
-                        "contenido": {"type": "string", "description": "Contenido del anuncio"},
+                        "titulo": {"type": "string", "description": "Announcement title"},
+                        "contenido": {"type": "string", "description": "Announcement content"},
                         "tipo": {
                             "type": "string",
-                            "description": "Tipo de anuncio",
+                            "description": "Announcement type",
                             "enum": ["general", "urgente", "evento", "comunicado"]
                         },
                         "prioridad": {
                             "type": "string",
-                            "description": "Prioridad",
+                            "description": "Priority",
                             "enum": ["baja", "media", "alta"]
                         }
                     },
@@ -509,7 +455,7 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_system_stats",
-                "description": "Obtiene estadísticas generales del sistema (solo Admin).",
+                "description": "Retrieves overall system statistics (administrators only).",
                 "parameters": {"type": "object", "properties": {}}
             }
         }
@@ -565,7 +511,7 @@ class ChatbotTools:
         # Obtener empleado asociado al usuario
         employee = Employee.get_by_user_id(self.user_id)
         if not employee:
-            return {'error': 'No tienes un perfil de empleado asociado', 'vacaciones': []}
+            return {'error': _('You do not have a linked employee profile'), 'vacaciones': []}
 
         vacations = Vacation.get_by_employee(employee['id'])
         if vacations is None:
@@ -595,27 +541,30 @@ class ChatbotTools:
             if not employee:
                 return {
                     'success': False,
-                    'error': 'No tienes un perfil de empleado asociado. Contacta a RRHH para crear tu perfil.'
+                    'error': _('You do not have a linked employee profile. Contact HR to create your profile.')
                 }
 
             # Calcular días solicitados
             fecha_inicio = datetime.strptime(args['fecha_inicio'], '%Y-%m-%d').date()
             fecha_fin = datetime.strptime(args['fecha_fin'], '%Y-%m-%d').date()
-            dias = (fecha_fin - fecha_inicio).days + 1
-
-            # Validar fechas
-            if dias <= 0:
+            if fecha_fin < fecha_inicio:
                 return {
                     'success': False,
-                    'error': 'La fecha de fin debe ser posterior a la fecha de inicio'
+                    'error': _('The end date must be after the start date')
                 }
 
-            # Crear solicitud de vacaciones (parámetro correcto: 'dias', no 'dias_solicitados')
+            dias = business_days(fecha_inicio, fecha_fin)
+            if not dias:
+                return {
+                    'success': False,
+                    'error': _('Choose a date range with at least one business day.')
+                }
+
             vacation_id = Vacation.create(
                 employee_id=employee['id'],
                 fecha_inicio=args['fecha_inicio'],
                 fecha_fin=args['fecha_fin'],
-                dias=dias,  # ✅ CORREGIDO: era 'dias_solicitados'
+                dias=dias,
                 tipo=args['tipo'],
                 motivo=args.get('motivo', '')
             )
@@ -623,13 +572,13 @@ class ChatbotTools:
             if not vacation_id:
                 return {
                     'success': False,
-                    'error': 'No se pudo crear la solicitud de vacaciones. Intenta de nuevo o contacta a soporte.'
+                    'error': _('Could not create the vacation request. Try again or contact support.')
                 }
 
             return {
                 'success': True,
                 'vacation_id': vacation_id,
-                'mensaje': f'✅ Solicitud de {args["tipo"]} creada exitosamente para {dias} días (del {args["fecha_inicio"]} al {args["fecha_fin"]}). Estado: Pendiente de aprobación.',
+                'mensaje': _('✅ %(value)s request created successfully for %(dias)s days (%(value3)s to %(value4)s). Status: Pending approval.', value=args['tipo'], dias=dias, value3=args['fecha_inicio'], value4=args['fecha_fin']),
                 'datos': {
                     'id': vacation_id,
                     'empleado': employee['nombre'] + ' ' + employee['apellido'],
@@ -643,12 +592,12 @@ class ChatbotTools:
         except ValueError as e:
             return {
                 'success': False,
-                'error': f'Formato de fecha inválido. Usa el formato YYYY-MM-DD (ej: 2026-02-23). Error: {str(e)}'
+                'error': _('Invalid date format. Use YYYY-MM-DD (e.g., 2026-02-23). Error: %(error)s', error=str(e))
             }
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al crear la solicitud: {str(e)}'
+                'error': _('Could not create the request: %(error)s', error=str(e))
             }
 
     def _execute_create_ticket(self, args):
@@ -658,13 +607,13 @@ class ChatbotTools:
             if not args.get('titulo') or not args.get('titulo').strip():
                 return {
                     'success': False,
-                    'error': 'El título del ticket es requerido y no puede estar vacío'
+                    'error': _('A ticket title is required and cannot be empty')
                 }
 
             if not args.get('descripcion') or not args.get('descripcion').strip():
                 return {
                     'success': False,
-                    'error': 'La descripción del ticket es requerida y no puede estar vacía'
+                    'error': _('A ticket description is required and cannot be empty')
                 }
 
             # Crear ticket
@@ -679,13 +628,13 @@ class ChatbotTools:
             if not ticket_id:
                 return {
                     'success': False,
-                    'error': 'No se pudo crear el ticket. Intenta de nuevo o contacta a soporte.'
+                    'error': _('Could not create the ticket. Try again or contact support.')
                 }
 
             return {
                 'success': True,
                 'ticket_id': ticket_id,
-                'mensaje': f'✅ Ticket #{ticket_id} creado exitosamente. Estado: Abierto. Un miembro del equipo de soporte lo atenderá pronto.',
+                'mensaje': _('✅ Ticket #%(ticket_id)s created successfully. Status: Open. A support team member will handle it shortly.', ticket_id=ticket_id),
                 'datos': {
                     'id': ticket_id,
                     'titulo': args['titulo'],
@@ -698,13 +647,13 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al crear el ticket: {str(e)}'
+                'error': _('Could not create the ticket: %(error)s', error=str(e))
             }
 
     def _execute_get_all_vacations(self, args):
         """Obtiene todas las solicitudes de vacaciones (RRHH/Admin)"""
         if self.user_role not in ['admin', 'rrhh']:
-            raise Exception('No tienes permisos para esta acción')
+            raise Exception(_('You do not have permission to perform this action'))
 
         vacations = Vacation.get_all()
         if vacations is None:
@@ -724,14 +673,14 @@ class ChatbotTools:
             if self.user_role not in ['admin', 'rrhh']:
                 return {
                     'success': False,
-                    'error': 'No tienes permisos para aprobar vacaciones. Esta acción está reservada para RRHH y Administradores.'
+                    'error': _('You do not have permission to approve vacation requests. This action is restricted to HR and administrators.')
                 }
 
             # Validar vacation_id
             if not args.get('vacation_id'):
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID de la solicitud de vacaciones'
+                    'error': _('A vacation request ID is required')
                 }
 
             # Actualizar estado
@@ -743,15 +692,15 @@ class ChatbotTools:
             )
 
             # Verificar resultado
-            if result is False or result == 0:
+            if not result:  # None is a database error, 0 means no row matched
                 return {
                     'success': False,
-                    'error': f'No se pudo aprobar la solicitud #{args["vacation_id"]}. Verifica que el ID sea correcto y que la solicitud exista.'
+                    'error': _('Could not approve the request. You can only decide pending requests from other people.')
                 }
 
             return {
                 'success': True,
-                'mensaje': f'✅ Solicitud de vacaciones #{args["vacation_id"]} aprobada exitosamente.',
+                'mensaje': _('✅ Vacation request #%(value)s approved successfully.', value=args['vacation_id']),
                 'datos': {
                     'vacation_id': args["vacation_id"],
                     'estado': 'aprobada',
@@ -762,7 +711,7 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al aprobar la solicitud: {str(e)}'
+                'error': _('Could not approve the request: %(error)s', error=str(e))
             }
 
     def _execute_reject_vacation(self, args):
@@ -772,21 +721,21 @@ class ChatbotTools:
             if self.user_role not in ['admin', 'rrhh']:
                 return {
                     'success': False,
-                    'error': 'No tienes permisos para rechazar vacaciones. Esta acción está reservada para RRHH y Administradores.'
+                    'error': _('You do not have permission to reject vacation requests. This action is restricted to HR and administrators.')
                 }
 
             # Validar vacation_id
             if not args.get('vacation_id'):
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID de la solicitud de vacaciones'
+                    'error': _('A vacation request ID is required')
                 }
 
             # Validar comentarios (requeridos para rechazo)
             if not args.get('comentarios') or not args.get('comentarios').strip():
                 return {
                     'success': False,
-                    'error': 'Se requiere un motivo/comentario para rechazar la solicitud de vacaciones'
+                    'error': _('A reason is required to reject a vacation request')
                 }
 
             # Actualizar estado
@@ -798,15 +747,15 @@ class ChatbotTools:
             )
 
             # Verificar resultado
-            if result is False or result == 0:
+            if not result:  # None is a database error, 0 means no row matched
                 return {
                     'success': False,
-                    'error': f'No se pudo rechazar la solicitud #{args["vacation_id"]}. Verifica que el ID sea correcto y que la solicitud exista.'
+                    'error': _('Could not reject the request. You can only decide pending requests from other people.')
                 }
 
             return {
                 'success': True,
-                'mensaje': f'✅ Solicitud de vacaciones #{args["vacation_id"]} rechazada.',
+                'mensaje': _('✅ Vacation request #%(value)s rejected.', value=args['vacation_id']),
                 'datos': {
                     'vacation_id': args["vacation_id"],
                     'estado': 'rechazada',
@@ -817,13 +766,13 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al rechazar la solicitud: {str(e)}'
+                'error': _('Could not reject the request: %(error)s', error=str(e))
             }
 
     def _execute_get_all_tickets(self, args):
         """Obtiene todos los tickets (Soporte/Admin)"""
         if self.user_role not in ['admin', 'soporte']:
-            raise Exception('No tienes permisos para ver todos los tickets')
+            raise Exception(_('You do not have permission to view all tickets'))
 
         tickets = Ticket.get_all()
         if tickets is None:
@@ -843,14 +792,14 @@ class ChatbotTools:
             if self.user_role not in ['admin', 'soporte']:
                 return {
                     'success': False,
-                    'error': 'No tienes permisos para actualizar tickets. Esta acción está reservada para Soporte y Administradores.'
+                    'error': _('You do not have permission to update tickets. This action is restricted to Support and administrators.')
                 }
 
             # Validar ticket_id
             if not args.get('ticket_id'):
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID del ticket'
+                    'error': _('A ticket ID is required')
                 }
 
             # Validar estado
@@ -858,26 +807,25 @@ class ChatbotTools:
             if not args.get('estado') or args['estado'] not in estados_validos:
                 return {
                     'success': False,
-                    'error': f'Estado inválido. Estados permitidos: {", ".join(estados_validos)}'
+                    'error': _('Invalid status. Allowed statuses: %(join)s', join=', '.join(estados_validos))
                 }
 
             # Actualizar estado
             result = Ticket.update_status(
                 ticket_id=args['ticket_id'],
-                estado=args['estado'],
-                asignado_a=None
+                estado=args['estado']
             )
 
             # Verificar resultado
-            if result is False or result == 0:
+            if not result:  # None is a database error, 0 means no row matched
                 return {
                     'success': False,
-                    'error': f'No se pudo actualizar el ticket #{args["ticket_id"]}. Verifica que el ID sea correcto y que el ticket exista.'
+                    'error': _('Could not update ticket #%(value)s. Check that the ID is correct and the ticket exists.', value=args['ticket_id'])
                 }
 
             return {
                 'success': True,
-                'mensaje': f'✅ Ticket #{args["ticket_id"]} actualizado exitosamente.',
+                'mensaje': _('✅ Ticket #%(value)s updated successfully.', value=args['ticket_id']),
                 'datos': {
                     'ticket_id': args["ticket_id"],
                     'estado': args['estado'],
@@ -887,7 +835,7 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al actualizar el ticket: {str(e)}'
+                'error': _('Could not update the ticket: %(error)s', error=str(e))
             }
 
     def _execute_assign_ticket(self, args):
@@ -897,21 +845,21 @@ class ChatbotTools:
             if self.user_role not in ['admin', 'soporte']:
                 return {
                     'success': False,
-                    'error': 'No tienes permisos para asignar tickets. Esta acción está reservada para Soporte y Administradores.'
+                    'error': _('You do not have permission to assign tickets. This action is restricted to Support and administrators.')
                 }
 
             # Validar ticket_id
             if not args.get('ticket_id'):
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID del ticket'
+                    'error': _('A ticket ID is required')
                 }
 
             # Validar assigned_to
             if not args.get('assigned_to'):
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID del usuario al que se asignará el ticket'
+                    'error': _("The assignee's user ID is required")
                 }
 
             # Verificar que el usuario asignado existe
@@ -919,7 +867,7 @@ class ChatbotTools:
             if not assigned_user:
                 return {
                     'success': False,
-                    'error': f'El usuario con ID {args["assigned_to"]} no existe'
+                    'error': _('No user exists with ID %(value)s', value=args['assigned_to'])
                 }
 
             # Asignar ticket
@@ -930,15 +878,15 @@ class ChatbotTools:
             )
 
             # Verificar resultado
-            if result is False or result == 0:
+            if not result:  # None is a database error, 0 means no row matched
                 return {
                     'success': False,
-                    'error': f'No se pudo asignar el ticket #{args["ticket_id"]}. Verifica que el ID sea correcto y que el ticket exista.'
+                    'error': _('Could not assign ticket #%(value)s. Check that the ID is correct and the ticket exists.', value=args['ticket_id'])
                 }
 
             return {
                 'success': True,
-                'mensaje': f'✅ Ticket #{args["ticket_id"]} asignado exitosamente a {assigned_user.get("nombre_completo", "usuario")}.',
+                'mensaje': _('✅ Ticket #%(value)s assigned successfully to %(name)s.', value=args['ticket_id'], name=assigned_user.get('nombre_completo', 'usuario')),
                 'datos': {
                     'ticket_id': args["ticket_id"],
                     'estado': 'en_proceso',
@@ -949,7 +897,7 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al asignar el ticket: {str(e)}'
+                'error': _('Could not assign the ticket: %(error)s', error=str(e))
             }
 
     def _execute_create_user(self, args):
@@ -961,16 +909,15 @@ class ChatbotTools:
             if self.user_role != 'admin':
                 return {
                     'success': False,
-                    'error': 'Solo los administradores pueden crear usuarios'
+                    'error': _('Only administrators can create users')
                 }
 
             # Validar campos requeridos
-            required_fields = ['username', 'password', 'email', 'nombre_completo', 'rol']
-            for field in required_fields:
+            for field in CREATE_USER_FIELDS:
                 if not args.get(field) or not str(args[field]).strip():
                     return {
                         'success': False,
-                        'error': f'El campo "{field}" es requerido y no puede estar vacío'
+                        'error': _('The field "%(field)s" is required and cannot be empty', field=field)
                     }
 
             # Validar formato de email
@@ -978,21 +925,14 @@ class ChatbotTools:
             if not re.match(email_pattern, args['email']):
                 return {
                     'success': False,
-                    'error': 'El formato del email es inválido. Usa el formato: usuario@dominio.com'
+                    'error': _('Invalid email address. Use the format user@example.com')
                 }
 
             # Validar longitud de username
             if len(args['username']) < 3:
                 return {
                     'success': False,
-                    'error': 'El username debe tener al menos 3 caracteres'
-                }
-
-            # Validar longitud de password
-            if len(args['password']) < 6:
-                return {
-                    'success': False,
-                    'error': 'La contraseña debe tener al menos 6 caracteres'
+                    'error': _('The username must be at least 3 characters long')
                 }
 
             # Validar rol
@@ -1000,13 +940,13 @@ class ChatbotTools:
             if args['rol'] not in roles_validos:
                 return {
                     'success': False,
-                    'error': f'Rol inválido. Roles permitidos: {", ".join(roles_validos)}'
+                    'error': _('Invalid role. Allowed roles: %(join)s', join=', '.join(roles_validos))
                 }
 
             # Crear usuario
             user_id = User.create(
                 username=args['username'],
-                password=args['password'],
+                password='Aa1' + secrets.token_urlsafe(32),
                 email=args['email'],
                 nombre_completo=args['nombre_completo'],
                 rol=args['rol']
@@ -1015,13 +955,13 @@ class ChatbotTools:
             if not user_id:
                 return {
                     'success': False,
-                    'error': 'No se pudo crear el usuario. Es posible que el username o email ya existan.'
+                    'error': _('Could not create the user. The username or email address may already exist.')
                 }
 
             return {
                 'success': True,
                 'user_id': user_id,
-                'mensaje': f'✅ Usuario "{args["username"]}" creado exitosamente con rol {args["rol"]}.',
+                'mensaje': _('Set the password in the web user edit form (Users → Edit).'),
                 'datos': {
                     'id': user_id,
                     'username': args['username'],
@@ -1033,7 +973,7 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al crear el usuario: {str(e)}'
+                'error': _('Could not create the account: %(error)s', error=str(e))
             }
 
     def _execute_create_announcement(self, args):
@@ -1043,20 +983,20 @@ class ChatbotTools:
             if self.user_role != 'admin':
                 return {
                     'success': False,
-                    'error': 'Solo los administradores pueden crear anuncios'
+                    'error': _('Only administrators can create announcements')
                 }
 
             # Validar campos requeridos
             if not args.get('titulo') or not args.get('titulo').strip():
                 return {
                     'success': False,
-                    'error': 'El título del anuncio es requerido y no puede estar vacío'
+                    'error': _('An announcement title is required and cannot be empty')
                 }
 
             if not args.get('contenido') or not args.get('contenido').strip():
                 return {
                     'success': False,
-                    'error': 'El contenido del anuncio es requerido y no puede estar vacío'
+                    'error': _('Announcement content is required and cannot be empty')
                 }
 
             # Validar tipo
@@ -1064,7 +1004,7 @@ class ChatbotTools:
             if not args.get('tipo') or args['tipo'] not in tipos_validos:
                 return {
                     'success': False,
-                    'error': f'Tipo inválido. Tipos permitidos: {", ".join(tipos_validos)}'
+                    'error': _('Invalid type. Allowed types: %(join)s', join=', '.join(tipos_validos))
                 }
 
             # Validar prioridad (opcional)
@@ -1073,7 +1013,7 @@ class ChatbotTools:
             if prioridad not in prioridades_validas:
                 return {
                     'success': False,
-                    'error': f'Prioridad inválida. Prioridades permitidas: {", ".join(prioridades_validas)}'
+                    'error': _('Invalid priority. Allowed priorities: %(join)s', join=', '.join(prioridades_validas))
                 }
 
             # Crear anuncio
@@ -1088,13 +1028,13 @@ class ChatbotTools:
             if not announcement_id:
                 return {
                     'success': False,
-                    'error': 'No se pudo crear el anuncio. Intenta de nuevo o contacta a soporte.'
+                    'error': _('Could not create the announcement. Try again or contact support.')
                 }
 
             return {
                 'success': True,
                 'announcement_id': announcement_id,
-                'mensaje': f'✅ Anuncio "{args["titulo"]}" creado exitosamente con tipo {args["tipo"]} y prioridad {prioridad}.',
+                'mensaje': _('✅ Announcement "%(value)s" created successfully with type %(value2)s and priority %(prioridad)s.', value=args['titulo'], value2=args['tipo'], prioridad=prioridad),
                 'datos': {
                     'id': announcement_id,
                     'titulo': args['titulo'],
@@ -1106,13 +1046,13 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al crear el anuncio: {str(e)}'
+                'error': _('Could not create the announcement: %(error)s', error=str(e))
             }
 
     def _execute_get_system_stats(self, args):
         """Obtiene estadísticas del sistema (Admin)"""
         if self.user_role != 'admin':
-            raise Exception('Solo los administradores pueden ver estadísticas del sistema')
+            raise Exception(_('Only administrators can view system statistics'))
 
         from database import execute_query
 
@@ -1135,13 +1075,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "buscar_cliente",
-                "description": "Busca clientes por nombre, código o RFC. Usa esta herramienta primero para encontrar el ID del cliente antes de consultar su información.",
+                "description": "Finds customers by name, code, or RFC tax ID. Use this tool to find the customer ID before looking up details.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "termino_busqueda": {
                             "type": "string",
-                            "description": "Nombre, código o RFC del cliente a buscar"
+                            "description": "Customer name, code, or RFC tax ID to search for"
                         }
                     },
                     "required": ["termino_busqueda"]
@@ -1154,13 +1094,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_deuda_cliente",
-                "description": "Obtiene el saldo total que debe un cliente, incluyendo desglose por estado (pendiente, vencido, etc.)",
+                "description": "Retrieves the total balance owed by a customer, with a breakdown by status (outstanding, overdue, etc.).",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "cliente_id": {
                             "type": "integer",
-                            "description": "ID del cliente"
+                            "description": "Customer ID"
                         }
                     },
                     "required": ["cliente_id"]
@@ -1173,13 +1113,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_atraso_promedio_ponderado",
-                "description": "Calcula el atraso promedio ponderado por monto de factura de un cliente. Útil para evaluar el comportamiento de pago.",
+                "description": "Calculates the customer's average payment delay weighted by invoice amount. Useful for evaluating payment behavior.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "cliente_id": {
                             "type": "integer",
-                            "description": "ID del cliente"
+                            "description": "Customer ID"
                         }
                     },
                     "required": ["cliente_id"]
@@ -1192,17 +1132,17 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_facturas_cliente",
-                "description": "Obtiene las facturas de un cliente con detalle de días vencidos. Puede filtrar solo pendientes/vencidas.",
+                "description": "Retrieves a customer's invoices and their days overdue. Optionally show only outstanding and overdue invoices.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "cliente_id": {
                             "type": "integer",
-                            "description": "ID del cliente"
+                            "description": "Customer ID"
                         },
                         "solo_pendientes": {
                             "type": "boolean",
-                            "description": "Si es true, solo muestra facturas pendientes y vencidas"
+                            "description": "If true, show only outstanding and overdue invoices"
                         }
                     },
                     "required": ["cliente_id"]
@@ -1215,13 +1155,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_resumen_cliente",
-                "description": "Genera un resumen completo de la situación de cobranza de un cliente: cartera, atrasos, antigüedad de saldos, últimos pagos y seguimientos.",
+                "description": "Summarizes a customer's collections status: receivables, delays, balance aging, recent payments, and follow-ups.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "cliente_id": {
                             "type": "integer",
-                            "description": "ID del cliente"
+                            "description": "Customer ID"
                         }
                     },
                     "required": ["cliente_id"]
@@ -1234,13 +1174,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_antiguedad_saldos",
-                "description": "Obtiene reporte de antigüedad de saldos (vigente, 1-30, 31-60, 61-90, +90 días). Puede ser para un cliente específico o todos.",
+                "description": "Retrieves balance aging (current, 1–30, 31–60, 61–90, and over 90 days) for one customer or all customers.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "cliente_id": {
                             "type": "integer",
-                            "description": "ID del cliente (opcional, si no se especifica muestra todos)"
+                            "description": "Optional customer ID; omit to include all customers"
                         }
                     }
                 }
@@ -1252,7 +1192,7 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_dashboard_cobranzas",
-                "description": "Obtiene métricas generales de cobranzas: cartera total, cartera vencida, número de clientes con saldo, facturas pendientes.",
+                "description": "Retrieves collections metrics: total receivables, overdue receivables, customers with a balance, and outstanding invoices.",
                 "parameters": {
                     "type": "object",
                     "properties": {}
@@ -1266,11 +1206,11 @@ class ChatbotTools:
         """Busca clientes por nombre, código o RFC"""
         termino = args.get('termino_busqueda', '')
         if not termino:
-            return {'error': 'Debe proporcionar un término de búsqueda', 'clientes': []}
+            return {'error': _('A search term is required'), 'clientes': []}
 
         clientes = Cliente.search(termino)
         if not clientes:
-            return {'mensaje': f'No se encontraron clientes con el término "{termino}"', 'clientes': []}
+            return {'mensaje': _('No customers matched the search term "%(termino)s"', termino=termino), 'clientes': []}
 
         return {
             'total': len(clientes),
@@ -1288,11 +1228,11 @@ class ChatbotTools:
         """Obtiene la deuda total de un cliente"""
         cliente_id = args.get('cliente_id')
         if not cliente_id:
-            return {'error': 'Se requiere el ID del cliente'}
+            return {'error': _('A customer ID is required')}
 
         cartera = Cliente.get_resumen_cartera(cliente_id)
         if not cartera:
-            return {'error': f'No se encontró el cliente con ID {cliente_id}'}
+            return {'error': _('No customer was found with ID %(cliente_id)s', cliente_id=cliente_id)}
 
         return {
             'cliente': {
@@ -1314,11 +1254,11 @@ class ChatbotTools:
         """Calcula el atraso promedio ponderado de un cliente"""
         cliente_id = args.get('cliente_id')
         if not cliente_id:
-            return {'error': 'Se requiere el ID del cliente'}
+            return {'error': _('A customer ID is required')}
 
         cliente = Cliente.get_by_id(cliente_id)
         if not cliente:
-            return {'error': f'No se encontró el cliente con ID {cliente_id}'}
+            return {'error': _('No customer was found with ID %(cliente_id)s', cliente_id=cliente_id)}
 
         atraso = Cliente.get_atraso_promedio_ponderado(cliente_id)
 
@@ -1353,11 +1293,11 @@ class ChatbotTools:
         """Obtiene las facturas de un cliente"""
         cliente_id = args.get('cliente_id')
         if not cliente_id:
-            return {'error': 'Se requiere el ID del cliente'}
+            return {'error': _('A customer ID is required')}
 
         cliente = Cliente.get_by_id(cliente_id)
         if not cliente:
-            return {'error': f'No se encontró el cliente con ID {cliente_id}'}
+            return {'error': _('No customer was found with ID %(cliente_id)s', cliente_id=cliente_id)}
 
         solo_pendientes = args.get('solo_pendientes', False)
 
@@ -1392,11 +1332,11 @@ class ChatbotTools:
         """Genera resumen completo de un cliente"""
         cliente_id = args.get('cliente_id')
         if not cliente_id:
-            return {'error': 'Se requiere el ID del cliente'}
+            return {'error': _('A customer ID is required')}
 
         resumen = Cobranza.get_resumen_cliente_completo(cliente_id)
         if not resumen:
-            return {'error': f'No se encontró el cliente con ID {cliente_id}'}
+            return {'error': _('No customer was found with ID %(cliente_id)s', cliente_id=cliente_id)}
 
         # Formatear respuesta
         cliente = resumen['cliente']
@@ -1454,7 +1394,7 @@ class ChatbotTools:
 
         antiguedad = Factura.get_antiguedad_saldos(cliente_id)
         if not antiguedad:
-            return {'mensaje': 'No hay saldos pendientes', 'reporte': []}
+            return {'mensaje': _('There are no outstanding balances'), 'reporte': []}
 
         return {
             'reporte': [{
@@ -1474,7 +1414,7 @@ class ChatbotTools:
         """Obtiene métricas generales de cobranzas"""
         dashboard = Cobranza.get_dashboard_cobranzas()
         if not dashboard:
-            return {'error': 'No se pudieron obtener las métricas de cobranzas'}
+            return {'error': _('Could not retrieve collections metrics')}
 
         return {
             'metricas': {
@@ -1494,13 +1434,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "list_powerbi_reports",
-                "description": "Lista los reportes de Power BI disponibles para visualización y análisis. Usa esta herramienta para ver qué reportes existen antes de analizar uno.",
+                "description": "Lists available Power BI reports. Use it to discover reports before analyzing one.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "categoria": {
                             "type": "string",
-                            "description": "Filtrar por categoría (opcional)",
+                            "description": "Optional category filter",
                             "enum": ["general", "ventas", "finanzas", "operaciones", "rrhh", "marketing"]
                         }
                     }
@@ -1513,21 +1453,21 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "analyze_powerbi_report",
-                "description": "Analiza visualmente un reporte de Power BI usando IA con capacidades de visión. Puede describir gráficos, tablas, KPIs, tendencias y responder preguntas específicas. SOPORTA FILTROS: Puedes aplicar filtros al reporte antes del análisis para obtener datos más específicos. IMPORTANTE: Primero usa list_powerbi_reports si no conoces el ID del reporte.",
+                "description": "Visually analyzes a Power BI report using a vision-capable model. It can describe charts, tables, KPIs, and trends or answer specific questions. Optionally apply filters before analysis. Use list_powerbi_reports first if you do not know the report ID.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "report_id": {
                             "type": "integer",
-                            "description": "ID del reporte de Power BI a analizar. Usa list_powerbi_reports para obtener los IDs disponibles."
+                            "description": "Power BI report ID to analyze. Use list_powerbi_reports to find available IDs."
                         },
                         "pregunta": {
                             "type": "string",
-                            "description": "Pregunta específica sobre el reporte (opcional). Ejemplos: '¿Cuál es la tendencia de ventas?', '¿Qué mes tuvo mejores resultados?', 'Resume los KPIs principales', 'Identifica anomalías en los datos'. Si no se especifica, se hará un análisis general completo."
+                            "description": "Optional question about the report, such as 'What is the sales trend?', 'Which month performed best?', 'Summarize the key KPIs', or 'Identify anomalies'. Omit it for a full overview."
                         },
                         "filtros": {
                             "type": "object",
-                            "description": "Filtros a aplicar al reporte antes del análisis (opcional). Permite obtener datos específicos. Formato simple: {\"NombreCampo\": \"Valor\"}, ejemplo: {\"Mes\": \"Marzo\", \"Región\": \"Norte\"}. Formato completo: {\"Filtro\": {\"table\": \"Tabla\", \"column\": \"Columna\", \"value\": \"Valor\", \"operator\": \"eq\"}}. Operadores: eq (igual), ne (distinto), gt (mayor), lt (menor), ge (>=), le (<=), in (en lista).",
+                            "description": "Optional filters to apply before analysis. Simple format: {\"Field\": \"Value\"}, e.g. {\"Month\": \"March\", \"Region\": \"North\"}. Full format: {\"Filter\": {\"table\": \"Table\", \"column\": \"Column\", \"value\": \"Value\", \"operator\": \"eq\"}}. Operators: eq (equal), ne (not equal), gt (greater than), lt (less than), ge (at least), le (at most), in (list membership).",
                             "additionalProperties": True
                         }
                     },
@@ -1541,13 +1481,13 @@ class ChatbotTools:
             "type": "function",
             "function": {
                 "name": "get_powerbi_report_filters",
-                "description": "Obtiene información sobre los filtros disponibles para un reporte específico de Power BI. Útil para saber qué filtros puedes aplicar antes de analizar un reporte. Retorna los nombres de filtros, tablas, columnas y valores disponibles.",
+                "description": "Retrieves the available filters for a Power BI report before analysis, including filter names, tables, columns, and available values.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "report_id": {
                             "type": "integer",
-                            "description": "ID del reporte de Power BI. Usa list_powerbi_reports para obtener los IDs disponibles."
+                            "description": "Power BI report ID. Use list_powerbi_reports to find available IDs."
                         }
                     },
                     "required": ["report_id"]
@@ -1566,19 +1506,19 @@ class ChatbotTools:
             reports = PowerBIReport.get_all()
 
             if not reports:
-                return {'mensaje': 'No hay reportes de Power BI disponibles en el sistema.', 'reportes': []}
+                return {'mensaje': _('There are no Power BI reports available.'), 'reportes': []}
 
             # Filtrar por categoría si se especifica
             if categoria:
                 reports = [r for r in reports if r.get('categoria') == categoria]
                 if not reports:
-                    return {'mensaje': f'No hay reportes en la categoría "{categoria}".', 'reportes': []}
+                    return {'mensaje': _('There are no reports in the "%(categoria)s" category.', categoria=categoria), 'reportes': []}
 
             # Filtrar solo activos
             reports_activos = [r for r in reports if r.get('activo', True)]
 
             if not reports_activos:
-                return {'mensaje': 'No hay reportes activos disponibles en este momento.', 'reportes': []}
+                return {'mensaje': _('There are no active reports at the moment.'), 'reportes': []}
 
             return {
                 'total': len(reports_activos),
@@ -1593,7 +1533,7 @@ class ChatbotTools:
         except Exception as e:
             return {
                 'success': False,
-                'error': f'Error al listar reportes de Power BI: {str(e)}'
+                'error': _('Could not list Power BI reports: %(error)s', error=str(e))
             }
 
     def _execute_analyze_powerbi_report(self, args):
@@ -1609,13 +1549,13 @@ class ChatbotTools:
 
             report_id = args.get('report_id')
             pregunta = args.get('pregunta', '')
-            filtros = args.get('filtros', None)  # Nuevo parámetro
+            filtros = args.get('filtros', None)
 
             # Validar report_id
             if not report_id:
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID del reporte. Usa list_powerbi_reports para ver los reportes disponibles.'
+                    'error': _('A report ID is required. Use list_powerbi_reports to see the available reports.')
                 }
 
             # Obtener reporte
@@ -1625,14 +1565,14 @@ class ChatbotTools:
             if not report:
                 return {
                     'success': False,
-                    'error': f'No se encontró el reporte con ID {report_id}. Usa list_powerbi_reports para ver los reportes disponibles.'
+                    'error': _('No report was found with ID %(report_id)s. Use list_powerbi_reports to see the available reports.', report_id=report_id)
                 }
 
             # Verificar que esté activo
             if not report.get('activo', True):
                 return {
                     'success': False,
-                    'error': f'El reporte "{report["titulo"]}" no está activo actualmente.'
+                    'error': _('The report "%(value)s" is currently inactive.', value=report['titulo'])
                 }
 
             # Procesar filtros si se proporcionan
@@ -1670,43 +1610,34 @@ class ChatbotTools:
                         filtros_lista.append(f"{key} = {value.get('value', value)}")
                     else:
                         filtros_lista.append(f"{key} = {value}")
-                filtros_info = f"\n🔍 **Filtros aplicados:** {', '.join(filtros_lista)}\n"
+                filtros_info = f"\n🔍 **Applied filters:** {', '.join(filtros_lista)}\n"
 
             # Construir mensaje para el LLM con contexto del reporte
+            interface_language = "Spanish" if str(get_locale()) == "es" else "English"
+            vision_prompt = f"""You are analyzing the Power BI report "{report['titulo']}".
+Reply in the language the user writes in. If unclear, use {interface_language}.
+
+REPORT INFORMATION:
+- Title: {report['titulo']}
+- Description: {report.get('descripcion', 'Not available')}
+- Category: {report.get('categoria', 'general')}{filtros_info}
+"""
             if pregunta:
-                vision_prompt = f"""Estás analizando un reporte de Power BI titulado "{report['titulo']}".
+                vision_prompt += f"""
+User question: {pregunta}
 
-📋 **Información del reporte:**
-- Título: {report['titulo']}
-- Descripción: {report.get('descripcion', 'No disponible')}
-- Categoría: {report.get('categoria', 'general')}{filtros_info}
-
-❓ **Pregunta específica del usuario:** {pregunta}
-
-Por favor, analiza la imagen del reporte y responde la pregunta del usuario de forma clara y detallada, enfocándote en lo que se puede observar visualmente en los gráficos, tablas y KPIs."""
+Answer clearly and in detail using what is visible in the charts, tables, and KPIs."""
             else:
-                vision_prompt = f"""Estás analizando un reporte de Power BI titulado "{report['titulo']}".
+                vision_prompt += """
+Provide a detailed analysis of the report:
+1. Overview of what the report shows.
+2. The visible charts and visualizations, including types, data, and approximate values.
+3. Key KPIs and other important metrics.
+4. Visible trends and patterns.
+5. Notable findings or anomalies.
+6. A summary of any important data shown in tables.
 
-📋 **Información del reporte:**
-- Título: {report['titulo']}
-- Descripción: {report.get('descripcion', 'No disponible')}
-- Categoría: {report.get('categoria', 'general')}{filtros_info}
-
-Por favor, proporciona un análisis completo y detallado de este reporte de Power BI. Incluye:
-
-1. 📊 **Descripción general**: ¿Qué tipo de información muestra este reporte?
-
-2. 📈 **Gráficos y visualizaciones**: Describe cada gráfico visible (tipo, datos que muestra, valores aproximados)
-
-3. 🔢 **KPIs y métricas clave**: Identifica y reporta todos los KPIs, tarjetas o números importantes
-
-4. 📉 **Tendencias**: ¿Qué tendencias o patrones se observan en los datos?
-
-5. ⚠️ **Insights destacados**: Cualquier dato relevante, anomalía o punto de atención
-
-6. 📊 **Tablas y datos tabulares**: Si hay tablas, resume la información más importante
-
-Sé específico con números, porcentajes y valores visibles. Organiza la información de forma clara y profesional."""
+Use specific visible numbers and percentages. Organize the analysis clearly and professionally."""
 
             logger.info("Enviando imagen a GPT-5.1 para análisis con visión...")
 
@@ -1718,7 +1649,7 @@ Sé específico con números, porcentajes y valores visibles. Organiza la inform
             )
 
             # Extraer respuesta del análisis
-            content, _ = llm.extract_response(response)
+            content, _tool_calls = llm.extract_response(response)
 
             logger.info("Análisis de visión completado exitosamente")
 
@@ -1743,7 +1674,7 @@ Sé específico con números, porcentajes y valores visibles. Organiza la inform
             logger.error(f"Error al analizar reporte Power BI: {str(e)}", exc_info=True)
             return {
                 'success': False,
-                'error': f'Error al analizar el reporte: {str(e)}'
+                'error': _('Could not analyze the report: %(error)s', error=str(e))
             }
 
     def _execute_get_powerbi_report_filters(self, args):
@@ -1761,7 +1692,7 @@ Sé específico con números, porcentajes y valores visibles. Organiza la inform
             if not report_id:
                 return {
                     'success': False,
-                    'error': 'Se requiere el ID del reporte. Usa list_powerbi_reports para ver los reportes disponibles.'
+                    'error': _('A report ID is required. Use list_powerbi_reports to see the available reports.')
                 }
 
             # Obtener reporte
@@ -1771,7 +1702,7 @@ Sé específico con números, porcentajes y valores visibles. Organiza la inform
             if not report:
                 return {
                     'success': False,
-                    'error': f'No se encontró el reporte con ID {report_id}.'
+                    'error': _('No report was found with ID %(report_id)s.', report_id=report_id)
                 }
 
             # Obtener filtros disponibles del reporte
@@ -1785,7 +1716,7 @@ Sé específico con números, porcentajes y valores visibles. Organiza la inform
                         'titulo': report['titulo']
                     },
                     'filtros': {},
-                    'mensaje': 'Este reporte no tiene filtros configurados. Puedes intentar usar filtros genéricos basándote en los campos que veas en el reporte.'
+                    'mensaje': _('This report has no configured filters. You can try using generic filters based on the fields in the report.')
                 }
 
             # Parsear filtros desde metadatos
@@ -1800,12 +1731,12 @@ Sé específico con números, porcentajes y valores visibles. Organiza la inform
                 },
                 'filtros': parsed_filters,
                 'total_filtros': len(parsed_filters),
-                'mensaje': f'Se encontraron {len(parsed_filters)} filtros disponibles para este reporte.'
+                'mensaje': _('Found %(len)s filters available for this report.', len=len(parsed_filters))
             }
 
         except Exception as e:
             logger.error(f"Error al obtener filtros del reporte: {str(e)}", exc_info=True)
             return {
                 'success': False,
-                'error': f'Error al obtener filtros: {str(e)}'
+                'error': _('Could not retrieve filters: %(error)s', error=str(e))
             }

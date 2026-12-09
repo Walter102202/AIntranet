@@ -58,7 +58,7 @@ class Chatbot {
         container.id = 'chatbot-container';
         container.innerHTML = `
             <!-- Botón flotante -->
-            <button id="chatbot-button" title="Abrir asistente virtual">
+            <button id="chatbot-button" title="${AIntranet.t('openAssistant')}">
                 <i class="bi bi-chat-dots-fill"></i>
             </button>
 
@@ -68,19 +68,19 @@ class Chatbot {
                 <div id="chatbot-header">
                     <h3>
                         <i class="bi bi-robot me-2"></i>
-                        Asistente Virtual
+                        ${AIntranet.t('assistant')}
                     </h3>
                     <div class="chatbot-action-btns">
-                        <button class="chatbot-action-btn" id="chatbot-summary" title="Ver resumen de sesión">
+                        <button class="chatbot-action-btn" id="chatbot-summary" title="${AIntranet.t('sessionSummary')}">
                             <i class="bi bi-info-circle"></i>
                         </button>
-                        <button class="chatbot-action-btn" id="chatbot-clear" title="Limpiar historial">
+                        <button class="chatbot-action-btn" id="chatbot-clear" title="${AIntranet.t('clearHistory')}">
                             <i class="bi bi-trash"></i>
                         </button>
-                        <button class="chatbot-action-btn" id="chatbot-new" title="Nueva conversación">
+                        <button class="chatbot-action-btn" id="chatbot-new" title="${AIntranet.t('newConversation')}">
                             <i class="bi bi-arrow-clockwise"></i>
                         </button>
-                        <button class="chatbot-action-btn" id="chatbot-close" title="Cerrar">
+                        <button class="chatbot-action-btn" id="chatbot-close" title="${AIntranet.t('close')}">
                             <i class="bi bi-x"></i>
                         </button>
                     </div>
@@ -95,10 +95,10 @@ class Chatbot {
                 <div id="chatbot-input-area">
                     <textarea
                         id="chatbot-input"
-                        placeholder="Escribe tu mensaje..."
+                        placeholder="${AIntranet.t('writeMessage')}"
                         rows="1"
                     ></textarea>
-                    <button id="chatbot-send">
+                    <button id="chatbot-send" aria-label="${AIntranet.t('send')}">
                         <i class="bi bi-send-fill"></i>
                     </button>
                 </div>
@@ -141,24 +141,27 @@ class Chatbot {
         messagesContainer.innerHTML = `
             <div class="welcome-message">
                 <i class="bi bi-robot"></i>
-                <h4>¡Hola! Soy tu asistente virtual</h4>
-                <p>Puedo ayudarte con información y acciones en la intranet.</p>
+                <h4>${AIntranet.t('welcomeAssistant')}</h4>
+                <p>${AIntranet.t('assistantHelp')}</p>
             </div>
             <div class="quick-suggestions">
-                <button class="quick-suggestion" onclick="chatbot.sendQuickMessage('¿Cuántos documentos hay disponibles?')">
+                <button class="quick-suggestion" data-suggestion="documentsSuggestion">
                     <i class="bi bi-file-earmark-text me-2"></i>
-                    ¿Cuántos documentos hay disponibles?
+                    ${AIntranet.t('documentsSuggestion')}
                 </button>
-                <button class="quick-suggestion" onclick="chatbot.sendQuickMessage('¿Cuáles son mis vacaciones pendientes?')">
+                <button class="quick-suggestion" data-suggestion="vacationQuestion">
                     <i class="bi bi-calendar-check me-2"></i>
-                    Ver mis vacaciones
+                    ${AIntranet.t('vacationSuggestion')}
                 </button>
-                <button class="quick-suggestion" onclick="chatbot.sendQuickMessage('Quiero crear un ticket de soporte')">
+                <button class="quick-suggestion" data-suggestion="ticketQuestion">
                     <i class="bi bi-ticket-perforated me-2"></i>
-                    Crear ticket de soporte
+                    ${AIntranet.t('ticketSuggestion')}
                 </button>
             </div>
         `;
+        messagesContainer.querySelectorAll('[data-suggestion]').forEach(button => {
+            button.addEventListener('click', () => this.sendQuickMessage(AIntranet.t(button.dataset.suggestion)));
+        });
     }
 
     sendQuickMessage(message) {
@@ -187,13 +190,7 @@ class Chatbot {
 
         try {
             // Enviar al backend
-            const response = await fetch('/chatbot/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ message: message })
-            });
+            const response = await window.AIntranet.postJSON('/chatbot/chat', { message });
 
             const data = await response.json();
 
@@ -202,23 +199,23 @@ class Chatbot {
 
             if (data.success) {
                 // Agregar respuesta del asistente
-                this.addMessage('bot', data.response);
+                this.addMessage('bot', data.response, data.pending_actions);
                 this.sessionId = data.session_id;
             } else {
                 // Mostrar error
-                this.addMessage('bot', `Lo siento, ha ocurrido un error: ${data.error}`);
+                this.addMessage('bot', AIntranet.t('chatError', {error: data.error}));
             }
 
         } catch (error) {
             this.hideLoading();
-            this.addMessage('bot', 'Lo siento, no puedo conectarme con el servidor en este momento. Por favor, intenta más tarde.');
+            this.addMessage('bot', AIntranet.t('chatUnavailable'));
             console.error('Error al enviar mensaje:', error);
         } finally {
             this.isLoading = false;
         }
     }
 
-    addMessage(role, content) {
+    addMessage(role, content, pendingActions = []) {
         const messagesContainer = document.getElementById('chatbot-messages');
 
         // Si es el primer mensaje, limpiar mensaje de bienvenida
@@ -243,6 +240,7 @@ class Chatbot {
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
         this.renderSafeMessage(contentDiv, content);
+        pendingActions.forEach(action => this.addPendingAction(contentDiv, action));
 
         messageDiv.appendChild(avatarDiv);
         messageDiv.appendChild(contentDiv);
@@ -253,6 +251,71 @@ class Chatbot {
 
         // Guardar en historial
         this.messageHistory.push({ role, content });
+    }
+
+    addPendingAction(container, action) {
+        const card = document.createElement('div');
+        card.className = 'chatbot-pending-action';
+
+        const summary = document.createElement('div');
+        summary.textContent = action.summary;
+
+        const details = document.createElement('dl');
+        details.className = 'chatbot-pending-details';
+        for (const [label, value] of action.details || []) {
+            const term = document.createElement('dt');
+            term.textContent = label;
+            const description = document.createElement('dd');
+            description.textContent = typeof value === 'string' ? value : JSON.stringify(value);
+            details.append(term, description);
+        }
+
+        const controls = document.createElement('div');
+        controls.className = 'chatbot-pending-controls';
+        const confirmButton = document.createElement('button');
+        confirmButton.type = 'button';
+        confirmButton.textContent = AIntranet.t('confirmAction');
+        const cancelButton = document.createElement('button');
+        cancelButton.type = 'button';
+        cancelButton.textContent = AIntranet.t('cancelAction');
+        controls.append(confirmButton, cancelButton);
+
+        const status = document.createElement('div');
+        status.setAttribute('role', 'status');
+        card.append(summary, details, controls, status);
+        container.appendChild(card);
+
+        const finish = text => {
+            status.textContent = text;
+            card.replaceWith(status);
+        };
+        const decide = async decision => {
+            if (confirmButton.disabled) return;
+            confirmButton.disabled = cancelButton.disabled = true;
+            status.textContent = '';
+            try {
+                const response = await window.AIntranet.postJSON(`/chatbot/actions/${action.id}/${decision}`, {});
+                if (response.status === 409 || response.status === 410) {
+                    finish(AIntranet.t(response.status === 409 ? 'actionHandled' : 'actionExpired'));
+                    return;
+                }
+                const data = await response.json();
+                if (response.ok && data.success) {
+                    finish(data.message);
+                    return;
+                }
+                if (response.status === 404) {
+                    finish(data.error);
+                    return;
+                }
+                status.textContent = data.error || AIntranet.t('chatUnavailable');
+            } catch {
+                status.textContent = AIntranet.t('chatUnavailable');
+            }
+            confirmButton.disabled = cancelButton.disabled = false;
+        };
+        confirmButton.addEventListener('click', () => decide('confirm'));
+        cancelButton.addEventListener('click', () => decide('cancel'));
     }
 
     renderSafeMessage(container, content) {
@@ -342,17 +405,22 @@ class Chatbot {
             const response = await fetch('/chatbot/history');
             const data = await response.json();
 
-            if (data.success && data.messages.length > 0) {
-                this.sessionId = data.session_id;
-                this.messageHistory = data.messages;
+            if (!data.success) return;
+            const pendingActions = data.pending_actions || [];
+            const messages = data.messages.filter(msg => msg.role === 'user' || msg.content);
+            if (!messages.length && !pendingActions.length) return;
 
-                // Renderizar historial
-                const messagesContainer = document.getElementById('chatbot-messages');
-                messagesContainer.innerHTML = '';
+            this.sessionId = data.session_id;
+            this.messageHistory = [];
+            document.getElementById('chatbot-messages').innerHTML = '';
 
-                data.messages.forEach(msg => {
-                    this.addMessage(msg.role, msg.content);
-                });
+            const lastAssistant = messages.findLastIndex(msg => msg.role === 'assistant');
+            messages.forEach((msg, index) => {
+                const role = msg.role === 'assistant' ? 'bot' : msg.role;
+                this.addMessage(role, msg.content, index === lastAssistant ? pendingActions : []);
+            });
+            if (lastAssistant === -1 && pendingActions.length) {
+                this.addMessage('bot', '', pendingActions);
             }
         } catch (error) {
             console.error('Error al cargar historial:', error);
@@ -360,14 +428,12 @@ class Chatbot {
     }
 
     async newSession() {
-        if (!confirm('¿Estás seguro de que quieres iniciar una nueva conversación? Se perderá el historial actual.')) {
+        if (!confirm(AIntranet.t('newConversationConfirm'))) {
             return;
         }
 
         try {
-            const response = await fetch('/chatbot/new-session', {
-                method: 'POST'
-            });
+            const response = await window.AIntranet.postJSON('/chatbot/new-session', {});
 
             const data = await response.json();
 
@@ -380,7 +446,7 @@ class Chatbot {
             }
         } catch (error) {
             console.error('Error al crear nueva sesión:', error);
-            alert('Error al crear nueva conversación');
+            alert(AIntranet.t('newConversationError'));
         }
     }
 
@@ -396,36 +462,36 @@ class Chatbot {
                 const summary = data.summary;
 
                 // Formatear fechas
-                const started = summary.started ? new Date(summary.started).toLocaleString('es-ES') : 'Desconocido';
-                const lastMsg = summary.last_message ? new Date(summary.last_message).toLocaleString('es-ES') : 'Desconocido';
+                const started = summary.started ? new Date(summary.started).toLocaleString('es-ES') : AIntranet.t('unknown');
+                const lastMsg = summary.last_message ? new Date(summary.last_message).toLocaleString('es-ES') : AIntranet.t('unknown');
 
                 // Construir mensaje con resumen
-                let summaryText = `📊 **Resumen de Sesión**\n\n`;
+                let summaryText = `📊 **${AIntranet.t('sessionTitle')}**\n\n`;
                 summaryText += `**ID:** ${summary.session_id}\n`;
-                summaryText += `**Iniciada:** ${started}\n`;
-                summaryText += `**Último mensaje:** ${lastMsg}\n\n`;
-                summaryText += `**Estadísticas:**\n`;
-                summaryText += `• Total de mensajes: ${summary.total_messages}\n`;
-                summaryText += `• Mensajes del usuario: ${summary.user_messages}\n`;
-                summaryText += `• Respuestas del asistente: ${summary.assistant_messages}\n`;
-                summaryText += `• Tokens estimados: ~${summary.estimated_tokens}\n\n`;
+                summaryText += `**${AIntranet.t('sessionStarted')}** ${started}\n`;
+                summaryText += `**${AIntranet.t('lastMessage')}** ${lastMsg}\n\n`;
+                summaryText += `**${AIntranet.t('statistics')}**\n`;
+                summaryText += `• ${AIntranet.t('totalMessages')} ${summary.total_messages}\n`;
+                summaryText += `• ${AIntranet.t('userMessages')} ${summary.user_messages}\n`;
+                summaryText += `• ${AIntranet.t('assistantMessages')} ${summary.assistant_messages}\n`;
+                summaryText += `• ${AIntranet.t('estimatedTokens')} ~${summary.estimated_tokens}\n\n`;
 
                 if (summary.actions_executed && summary.actions_executed.length > 0) {
-                    summaryText += `**Acciones ejecutadas:**\n`;
+                    summaryText += `**${AIntranet.t('executedActions')}**\n`;
                     summary.actions_executed.forEach(action => {
-                        summaryText += `• ${action.type}: ${action.count} veces (${action.successful} exitosas)\n`;
+                        summaryText += `• ${action.type}: ${AIntranet.t('actionCount', {count: action.count, successful: action.successful})}\n`;
                     });
                 } else {
-                    summaryText += `**Acciones ejecutadas:** Ninguna\n`;
+                    summaryText += `**${AIntranet.t('executedActions')}** ${AIntranet.t('none')}\n`;
                 }
 
                 this.addMessage('bot', summaryText);
             } else {
-                this.addMessage('bot', 'No hay sesión activa o no se pudo obtener el resumen.');
+                this.addMessage('bot', AIntranet.t('noSessionSummary'));
             }
         } catch (error) {
             console.error('Error al obtener resumen de sesión:', error);
-            this.addMessage('bot', 'Error al obtener el resumen de la sesión.');
+            this.addMessage('bot', AIntranet.t('sessionSummaryError'));
         }
     }
 
@@ -433,17 +499,12 @@ class Chatbot {
         /**
          * Limpia el historial de la sesión actual
          */
-        if (!confirm('¿Estás seguro de que deseas limpiar todo el historial de conversación? Esta acción no se puede deshacer.')) {
+        if (!confirm(AIntranet.t('clearHistoryConfirm'))) {
             return;
         }
 
         try {
-            const response = await fetch('/chatbot/clear-history', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            });
+            const response = await window.AIntranet.postJSON('/chatbot/clear-history', {});
 
             const data = await response.json();
 
@@ -455,13 +516,13 @@ class Chatbot {
                 // Mostrar mensaje de bienvenida
                 this.showWelcomeMessage();
 
-                this.addMessage('bot', '✅ Historial limpiado exitosamente. Comenzando conversación nueva.');
+                this.addMessage('bot', AIntranet.t('historyCleared'));
             } else {
-                this.addMessage('bot', `Error al limpiar historial: ${data.error}`);
+                this.addMessage('bot', AIntranet.t('clearHistoryDetail', {error: data.error}));
             }
         } catch (error) {
             console.error('Error al limpiar historial:', error);
-            this.addMessage('bot', 'Error al limpiar el historial.');
+            this.addMessage('bot', AIntranet.t('clearHistoryError'));
         }
     }
 }

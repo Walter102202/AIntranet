@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('ML Results') }} - {{ _('Company Intranet') }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1>{{ _('ML Results') }}</h1>
+    {% include 'cobranzas/ml_results_tab.html' %}
+</div>
+{% endblock %}

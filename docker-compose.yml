@@ -1,0 +1,46 @@
+# Local run only. Credentials here are for a throwaway local database.
+# The project name is fixed so every clone of the repo shares one MySQL container.
+name: aintranet
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: aintranet
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # TCP on 127.0.0.1, not the socket: the image's init server has no networking,
+      # so this only passes once the real server is accepting connections.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: aintranet
+      DB_NAME: intranet_db
+      FLASK_ENV: development
+      APP_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:5050:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

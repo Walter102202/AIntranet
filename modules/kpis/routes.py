@@ -1,9 +1,11 @@
 """
 Rutas del módulo de KPIs con Power BI
 """
-from flask import render_template, request, redirect, url_for, flash, session, jsonify
+from flask import abort, render_template, request, redirect, url_for, flash, session, jsonify
+from flask_babel import gettext as _
 from modules.kpis import kpis_bp
 from modules.auth.routes import login_required
+from config import Config
 from models import PowerBIReport
 from modules.chatbot.screenshot_service import ScreenshotService
 import logging
@@ -25,7 +27,7 @@ def view(report_id):
     """Ver un reporte específico en pantalla completa"""
     report = PowerBIReport.get_by_id(report_id)
     if not report:
-        flash('Reporte no encontrado', 'danger')
+        flash(_('Report not found'), 'danger')
         return redirect(url_for('kpis.index'))
     return render_template('kpis/view.html', report=report)
 
@@ -35,7 +37,7 @@ def view(report_id):
 def create():
     """Crear un nuevo reporte de Power BI (solo admin)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para crear reportes', 'danger')
+        flash(_('You do not have permission to create reports'), 'danger')
         return redirect(url_for('kpis.index'))
 
     if request.method == 'POST':
@@ -45,7 +47,7 @@ def create():
         categoria = request.form.get('categoria', 'general')
 
         if not titulo or not embed_url:
-            flash('Título y URL de embed son requeridos', 'danger')
+            flash(_('A title and embed URL are required'), 'danger')
             return render_template('kpis/create.html')
 
         PowerBIReport.create(
@@ -55,7 +57,7 @@ def create():
             categoria=categoria,
             creado_por=session['user_id']
         )
-        flash('Reporte creado exitosamente', 'success')
+        flash(_('Report created successfully'), 'success')
         return redirect(url_for('kpis.index'))
 
     return render_template('kpis/create.html')
@@ -66,12 +68,12 @@ def create():
 def edit(report_id):
     """Editar un reporte existente (solo admin)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para editar reportes', 'danger')
+        flash(_('You do not have permission to edit reports'), 'danger')
         return redirect(url_for('kpis.index'))
 
     report = PowerBIReport.get_by_id(report_id)
     if not report:
-        flash('Reporte no encontrado', 'danger')
+        flash(_('Report not found'), 'danger')
         return redirect(url_for('kpis.index'))
 
     if request.method == 'POST':
@@ -82,11 +84,14 @@ def edit(report_id):
         activo = request.form.get('activo') == 'on'
 
         if not titulo or not embed_url:
-            flash('Título y URL de embed son requeridos', 'danger')
+            flash(_('A title and embed URL are required'), 'danger')
             return render_template('kpis/edit.html', report=report)
 
-        PowerBIReport.update(report_id, titulo, descripcion, embed_url, categoria, activo)
-        flash('Reporte actualizado exitosamente', 'success')
+        # The form does not edit filters or the embed type: keep the stored ones.
+        PowerBIReport.update(report_id, titulo, descripcion, embed_url, categoria, activo,
+                             available_filters=report.get('available_filters'),
+                             embed_type=report.get('embed_type') or 'public')
+        flash(_('Report updated successfully'), 'success')
         return redirect(url_for('kpis.index'))
 
     return render_template('kpis/edit.html', report=report)
@@ -97,11 +102,11 @@ def edit(report_id):
 def delete(report_id):
     """Eliminar un reporte (solo admin)"""
     if session.get('rol') != 'admin':
-        flash('No tienes permisos para eliminar reportes', 'danger')
+        flash(_('You do not have permission to delete reports'), 'danger')
         return redirect(url_for('kpis.index'))
 
     PowerBIReport.delete(report_id)
-    flash('Reporte eliminado', 'success')
+    flash(_('Report deleted'), 'success')
     return redirect(url_for('kpis.index'))
 
 
@@ -120,6 +125,9 @@ def get_screenshot(report_id):
     Returns:
         JSON con el screenshot en base64 o error
     """
+    # Opens a headless browser on a stored URL: only when Power BI is turned on.
+    if not Config.POWERBI_ENABLED:
+        abort(404)
     try:
         # Obtener reporte
         report = PowerBIReport.get_by_id(report_id)
@@ -127,7 +135,7 @@ def get_screenshot(report_id):
             logger.warning(f"Intento de screenshot de reporte inexistente: {report_id}")
             return jsonify({
                 'success': False,
-                'error': f'Reporte con ID {report_id} no encontrado'
+                'error': _('Report with ID %(report_id)s not found', report_id=report_id)
             }), 404
 
         # Verificar que el reporte esté activo
@@ -135,7 +143,7 @@ def get_screenshot(report_id):
             logger.warning(f"Intento de screenshot de reporte inactivo: {report_id}")
             return jsonify({
                 'success': False,
-                'error': 'El reporte no está activo'
+                'error': _('The report is not active')
             }), 403
 
         logger.info(f"Usuario {session.get('username')} solicitó screenshot del reporte {report_id}: {report['titulo']}")
@@ -169,5 +177,5 @@ def get_screenshot(report_id):
         logger.error(f"Error capturando screenshot del reporte {report_id}: {str(e)}", exc_info=True)
         return jsonify({
             'success': False,
-            'error': f'Error al capturar el reporte: {str(e)}'
+            'error': _('Could not capture the report: %(error)s', error=str(e))
         }), 500

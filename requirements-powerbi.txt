@@ -1,0 +1,5 @@
+# Optional: Power BI report screenshots for the chatbot's vision tools.
+# Only needed with POWERBI_ENABLED=true. After installing, download the browser:
+#   pip install -r requirements.txt -r requirements-powerbi.txt
+#   python -m playwright install chromium
+playwright==1.65.3

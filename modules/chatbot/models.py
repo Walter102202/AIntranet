@@ -78,7 +78,7 @@ class ChatbotSession:
         query = """
             SELECT * FROM chatbot_sessions
             WHERE usuario_id = %s AND activa = TRUE
-            ORDER BY fecha_ultimo_mensaje DESC
+            ORDER BY fecha_ultimo_mensaje DESC, id DESC
             LIMIT 1
         """
         sessions = execute_query(query, (usuario_id,))
@@ -146,42 +146,17 @@ class ChatbotMessage:
         Returns:
             int: ID del mensaje creado
         """
-        # ✅ Normalizar y validar que role sea un valor permitido
-        import logging
-        logger = logging.getLogger(__name__)
-
         valid_roles = ['user', 'assistant', 'system', 'tool']
 
-        # DEBUG: Logging del valor original recibido
-        logger.info(f"[ROLE_DEBUG] ChatbotMessage.create() recibió role='{role}' (tipo: {type(role).__name__}, repr: {repr(role)})")
-
-        # Normalizar: convertir a string, eliminar espacios, convertir a minúsculas
         if role is None:
-            role = 'assistant'  # Default si es None
-            logger.info(f"[ROLE_DEBUG] role era None, se cambió a 'assistant'")
-
-        role_original = role  # Guardar original para debugging
+            role = 'assistant'
         role = str(role).strip().lower()
-
-        # DEBUG: Logging después de normalización
-        logger.info(f"[ROLE_DEBUG] Después de normalización: '{role}' (longitud: {len(role)}, bytes: {role.encode('utf-8')})")
-
-        # Mapear 'function' a 'tool' (compatibilidad con OpenAI API)
         if role == 'function':
-            logger.info(f"[ROLE_DEBUG] Mapeando 'function' → 'tool'")
             role = 'tool'
-
-        # Validar que sea uno de los valores permitidos
         if role not in valid_roles:
-            logger.error(f"[ROLE_DEBUG] Role inválido detectado!")
-            logger.error(f"  - Original: '{role_original}' (tipo: {type(role_original).__name__})")
-            logger.error(f"  - Normalizado: '{role}' (tipo: {type(role).__name__})")
-            logger.error(f"  - Debe ser uno de: {valid_roles}")
             raise ValueError(f"Role inválido: '{role}'. Debe ser uno de: {valid_roles}")
 
-        logger.info(f"[ROLE_DEBUG] Role VÁLIDO: '{role}' - Procediendo a insertar en BD")
-
-        # ✅ Asegurar que content sea string (no None, no array, no dict)
+        # Asegurar que content sea string (no None, no array, no dict)
         if content is None:
             content = ''
         elif isinstance(content, (list, dict)):
@@ -191,7 +166,7 @@ class ChatbotMessage:
             # Si es otro tipo, convertir a string
             content = str(content)
 
-        # ✅ Truncar content si es demasiado largo (TEXT = 65,535 bytes)
+        # Truncar content si es demasiado largo (TEXT = 65,535 bytes)
         # Dejamos margen de seguridad para caracteres multibyte
         max_content_length = 60000
         if len(content) > max_content_length:
@@ -205,31 +180,11 @@ class ChatbotMessage:
             VALUES (%s, %s, %s, %s, %s)
         """
 
-        # DEBUG: Logging de los parámetros EXACTOS que se enviarán a MySQL
-        logger.info(f"[ROLE_DEBUG] Parámetros para INSERT en BD:")
-        logger.info(f"  - session_id: {session_id} (tipo: {type(session_id).__name__})")
-        logger.info(f"  - role: '{role}' (tipo: {type(role).__name__}, len: {len(role)}, repr: {repr(role)})")
-        logger.info(f"  - content: {len(content)} caracteres")
-        logger.info(f"  - tool_calls_json: {len(tool_calls_json) if tool_calls_json else 0} caracteres")
-        logger.info(f"  - metadata_json: {len(metadata_json) if metadata_json else 0} caracteres")
-
-        try:
-            message_id = execute_query(
-                query,
-                (session_id, role, content, tool_calls_json, metadata_json),
-                fetch=False
-            )
-            logger.info(f"[ROLE_DEBUG] ✅ Mensaje insertado exitosamente con ID: {message_id}")
-            return message_id
-        except Exception as e:
-            # ✅ Logging detallado del error para debugging
-            logger.error(f"[ROLE_DEBUG] ❌ Error al guardar mensaje en BD:")
-            logger.error(f"  - session_id: {session_id}")
-            logger.error(f"  - role: '{role}' (repr: {repr(role)}, bytes: {role.encode('utf-8')})")
-            logger.error(f"  - content length: {len(content)}")
-            logger.error(f"  - content preview: {content[:200]}...")
-            logger.error(f"  - error: {str(e)}")
-            raise
+        return execute_query(
+            query,
+            (session_id, role, content, tool_calls_json, metadata_json),
+            fetch=False
+        )
 
     @staticmethod
     def get_conversation_history(session_id, limit=50):
@@ -251,10 +206,10 @@ class ChatbotMessage:
                 SELECT id, role, content, tool_calls, metadata, timestamp
                 FROM chatbot_messages
                 WHERE session_id = %s
-                ORDER BY timestamp DESC
+                ORDER BY timestamp DESC, id DESC
                 LIMIT %s
             ) AS recent_messages
-            ORDER BY timestamp ASC
+            ORDER BY timestamp ASC, id ASC
         """
         messages = execute_query(query, (session_id, limit))
 
@@ -296,7 +251,7 @@ class ChatbotMessage:
 
         # Filtrar mensajes del sistema existentes para evitar duplicados
         for msg in messages:
-            # ✅ Normalizar role del mensaje (protección adicional)
+            # Normalizar role del mensaje (protección adicional)
             msg_role = str(msg.get('role', 'assistant')).strip().lower()
 
             # Mapear 'function' a 'tool' si existe
@@ -402,14 +357,14 @@ class ChatbotMessage:
 
                 # Verificar si TODOS los tool_call_ids tienen respuesta
                 if expected_tool_call_ids == found_tool_call_ids:
-                    # ✅ Completo: agregar el mensaje assistant y sus tool messages
+                    # Completo: agregar el mensaje assistant y sus tool messages
                     cleaned_messages.append(msg)
                     # Agregar los mensajes tool
                     for k in range(i + 1, j):
                         cleaned_messages.append(messages[k])
                     i = j  # Saltar al siguiente mensaje después de los tool messages
                 else:
-                    # ❌ Incompleto: omitir este mensaje assistant y sus tool messages parciales
+                    # Incompleto: omitir este mensaje assistant y sus tool messages parciales
                     missing_ids = expected_tool_call_ids - found_tool_call_ids
                     logger.warning(
                         f"Mensaje assistant con tool_calls incompletos detectado. "
@@ -492,7 +447,7 @@ class ChatbotMessage:
             SELECT id, role, content, tool_calls, metadata, timestamp
             FROM chatbot_messages
             WHERE session_id = %s
-            ORDER BY timestamp ASC
+            ORDER BY timestamp ASC, id ASC
         """
         messages = execute_query(query, (session_id,))
 
@@ -607,7 +562,7 @@ class ChatbotAction:
         query = """
             SELECT * FROM chatbot_actions
             WHERE session_id = %s
-            ORDER BY timestamp ASC
+            ORDER BY timestamp ASC, id ASC
         """
         actions = execute_query(query, (session_id,))
 

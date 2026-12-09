@@ -1,0 +1,8 @@
+Remote Work Policy (demo document)
+
+1. Employees may work remotely up to three days a week with their manager's approval.
+2. Core collaboration hours are 10:00 to 15:00 local time.
+3. Company equipment must be used on a secured network (VPN when off-site).
+4. Requests for a different schedule go through a ticket to Human Resources.
+
+This file is sample content for the AIntranet local demo.

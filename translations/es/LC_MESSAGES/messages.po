@@ -1,0 +1,3122 @@
+# Spanish translations for AIntranet.
+# Distributed under the same license as AIntranet.
+msgid ""
+msgstr ""
+"Project-Id-Version: AIntranet \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 04:34-0300\n"
+"PO-Revision-Date: 2026-12-09 04:28-0300\n"
+"Last-Translator: AIntranet contributors\n"
+"Language: es\n"
+"Language-Team: Spanish\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: templates/employees/index.html:64
+msgid "(Ext."
+msgstr "(Ext."
+
+#: templates/cobranzas/detalle_cliente.html:3
+msgid "- Company Intranet"
+msgstr "- Portal Intranet"
+
+#: templates/employees/detail.html:3
+msgid "- Directory"
+msgstr "- Directorio"
+
+#: templates/tickets/detail.html:3
+msgid "- Intranet Portal"
+msgstr "- Portal de Intranet"
+
+#: templates/kpis/view.html:3
+msgid "- KPIs"
+msgstr "- KPIs"
+
+#: templates/cobranzas/ml_results_tab.html:28
+msgid "-- Select a customer --"
+msgstr "-- Seleccione un cliente --"
+
+#: templates/kpis/create.html:98 templates/kpis/edit.html:85
+msgid "<iframe title=\"...\"...></iframe>"
+msgstr "<iframe title=\"...\"...></iframe>"
+
+#: templates/kpis/create.html:157
+msgid "<iframe...>"
+msgstr "<iframe...>"
+
+#: modules/chatbot/tools.py:1292 modules/chatbot/tools.py:1318
+#: modules/chatbot/tools.py:1357 modules/chatbot/tools.py:1396
+msgid "A customer ID is required"
+msgstr "Se requiere el ID del cliente"
+
+#: modules/chatbot/tools.py:790
+msgid "A reason is required to reject a vacation request"
+msgstr "Se requiere un motivo/comentario para rechazar la solicitud de vacaciones"
+
+#: modules/chatbot/tools.py:1619 modules/chatbot/tools.py:1756
+msgid ""
+"A report ID is required. Use list_powerbi_reports to see the available "
+"reports."
+msgstr ""
+"Se requiere el ID del reporte. Usa list_powerbi_reports para ver los "
+"reportes disponibles."
+
+#: modules/chatbot/tools.py:1270
+msgid "A search term is required"
+msgstr "Debe proporcionar un término de búsqueda"
+
+#: modules/chatbot/tools.py:854 modules/chatbot/tools.py:908
+msgid "A ticket ID is required"
+msgstr "Se requiere el ID del ticket"
+
+#: modules/chatbot/tools.py:668
+msgid "A ticket description is required and cannot be empty"
+msgstr "La descripción del ticket es requerida y no puede estar vacía"
+
+#: modules/chatbot/tools.py:662
+msgid "A ticket title is required and cannot be empty"
+msgstr "El título del ticket es requerido y no puede estar vacío"
+
+#: modules/kpis/routes.py:49 modules/kpis/routes.py:86
+msgid "A title and embed URL are required"
+msgstr "Título y URL de embed son requeridos"
+
+#: modules/chatbot/tools.py:735 modules/chatbot/tools.py:783
+msgid "A vacation request ID is required"
+msgstr "Se requiere el ID de la solicitud de vacaciones"
+
+#: templates/kpis/create.html:82
+msgid "Accepts a URL or iframe code"
+msgstr "Acepta URL o código iframe"
+
+#: templates/auth/user_create.html:26
+msgid "Account Username"
+msgstr "Nombre de Usuario"
+
+#: modules/auth/routes.py:393 modules/auth/routes.py:537
+#, python-format
+msgid "Account created successfully. Welcome, %(name)s!"
+msgstr "Cuenta creada exitosamente. ¡Bienvenido, %(name)s!"
+
+#: i18n.py:133
+msgid "Action:"
+msgstr "Acción:"
+
+#: templates/auth/users.html:49 templates/auth/users.html:129
+#: templates/cobranzas/index.html:170 templates/documents/index.html:57
+#: templates/tickets/index.html:34 templates/tickets/index.html:99
+#: templates/vacations/index.html:91
+msgid "Actions"
+msgstr "Acciones"
+
+#: i18n.py:91
+msgid "Actions performed:"
+msgstr "Acciones ejecutadas:"
+
+#: templates/auth/users.html:167
+msgid "Activate"
+msgstr "Activar"
+
+#: templates/auth/users.html:22
+msgid "Active ("
+msgstr "Activos ("
+
+#: templates/cobranzas/ml_results_tab.html:48
+msgid "Active Models"
+msgstr "Modelos Activos"
+
+#: templates/kpis/edit.html:107
+msgid "Active Report"
+msgstr "Reporte Activo"
+
+#: templates/tickets/detail.html:53
+msgid "Add Comment"
+msgstr "Agregar Comentario"
+
+#: templates/kpis/create.html:3 templates/kpis/create.html:51
+msgid "Add Power BI Report"
+msgstr "Agregar Reporte Power BI"
+
+#: templates/kpis/index.html:38
+msgid "Add Report"
+msgstr "Agregar Reporte"
+
+#: templates/cobranzas/detalle_cliente.html:113
+msgid "Address:"
+msgstr "Dirección:"
+
+#: i18n.py:12 templates/auth/user_create.html:83
+#: templates/auth/user_edit.html:56
+msgid "Admin"
+msgstr "Administrador"
+
+#: templates/auth/user_create.html:131
+msgid "Admin:"
+msgstr "Administrador:"
+
+#: templates/auth/user_create.html:105 templates/auth/user_edit.html:80
+msgid "Administration"
+msgstr "Administración"
+
+#: i18n.py:34
+msgid "Administrative"
+msgstr "Administrativo"
+
+#: templates/documents/index.html:22
+msgid "All"
+msgstr "Todos"
+
+#: templates/vacations/index.html:76
+msgid "All Requests (Admin/HR)"
+msgstr "Todas las Solicitudes (Admin/RRHH)"
+
+#: templates/tickets/index.html:83
+msgid "All Tickets (Admin/Support)"
+msgstr "Todos los Tickets (Admin/Soporte)"
+
+#: modules/auth/routes.py:142 modules/auth/routes.py:205
+msgid "All fields are required"
+msgstr "Todos los campos son obligatorios"
+
+#: modules/auth/routes.py:377 modules/auth/routes.py:521
+msgid ""
+"An account with this email address already exists. Please contact the "
+"administrator."
+msgstr "Ya existe una cuenta con este email. Por favor contacta al administrador."
+
+#: modules/chatbot/tools.py:1054
+msgid "An announcement title is required and cannot be empty"
+msgstr "El título del anuncio es requerido y no puede estar vacío"
+
+#: templates/500.html:13
+msgid ""
+"An internal server error occurred. Please try again later. If the problem"
+" persists, contact the support team."
+msgstr ""
+"Ocurrió un error interno en el servidor. Por favor, intenta nuevamente "
+"más tarde. Si el problema persiste, contacta al equipo de soporte."
+
+#: templates/announcements/create.html:25
+msgid "Announcement Title"
+msgstr "Título del Anuncio"
+
+#: modules/chatbot/tools.py:1060
+msgid "Announcement content is required and cannot be empty"
+msgstr "El contenido del anuncio es requerido y no puede estar vacío"
+
+#: modules/announcements/routes.py:37
+msgid "Announcement created successfully"
+msgstr "Anuncio creado exitosamente"
+
+#: templates/base.html:58 templates/dashboard.html:78
+msgid "Announcements"
+msgstr "Anuncios"
+
+#: templates/announcements/index.html:9
+msgid "Announcements and News"
+msgstr "Anuncios y Noticias"
+
+#: templates/announcements/index.html:3
+msgid "Announcements and News - Intranet Portal"
+msgstr "Anuncios y Noticias - Portal de Intranet"
+
+#: templates/vacations/index.html:116
+msgid "Approve"
+msgstr "Aprobar"
+
+#: i18n.py:21
+msgid "Approved"
+msgstr "Aprobada"
+
+#: templates/vacations/index.html:34
+msgid "Approver"
+msgstr "Aprobador"
+
+#: i18n.py:105
+msgid "Are you sure you want to activate this user?"
+msgstr "¿Estás seguro de activar este usuario?"
+
+#: i18n.py:104
+msgid "Are you sure you want to deactivate this user?"
+msgstr "¿Estás seguro de desactivar este usuario?"
+
+#: i18n.py:100
+msgid "Are you sure you want to delete this item?"
+msgstr "¿Estás seguro de que deseas eliminar este elemento?"
+
+#: i18n.py:106
+msgid "Are you sure you want to delete this report?"
+msgstr "¿Estás seguro de eliminar este reporte?"
+
+#: templates/vacations/index.html:152
+msgid "Are you sure you want to reject the vacation request from"
+msgstr "¿Estás seguro de rechazar la solicitud de vacaciones de"
+
+#: templates/tickets/index.html:97
+msgid "Assigned to"
+msgstr "Asignado a"
+
+#: templates/tickets/detail.html:100
+msgid "Assigned to:"
+msgstr "Asignado a:"
+
+#: i18n.py:89
+msgid "Assistant replies:"
+msgstr "Respuestas del asistente:"
+
+#: templates/auth/user_create.html:59 templates/auth/user_edit.html:115
+msgid "At least 8 characters (uppercase, lowercase, and a number)."
+msgstr "Mínimo 8 caracteres (mayúscula, minúscula, número)."
+
+#: templates/auth/user_edit.html:134
+msgid "Attention:"
+msgstr "Atención:"
+
+#: modules/auth/routes.py:407 modules/auth/routes.py:551
+#, python-format
+msgid "Authentication error: %(error)s"
+msgstr "Error en la autenticación: %(error)s"
+
+#: modules/auth/routes.py:316 modules/auth/routes.py:455
+msgid "Authentication error: invalid state"
+msgstr "Error de autenticación: estado inválido"
+
+#: modules/auth/routes.py:331
+msgid "Authentication error: no code received"
+msgstr "Error de autenticación: código no recibido"
+
+#: templates/announcements/create.html:10 templates/auth/user_create.html:10
+#: templates/auth/user_edit.html:10 templates/cobranzas/detalle_cliente.html:83
+#: templates/documents/upload.html:10 templates/tickets/create.html:10
+#: templates/tickets/detail.html:10 templates/vacations/request.html:10
+msgid "Back"
+msgstr "Volver"
+
+#: templates/404.html:16 templates/500.html:16 templates/error.html:9
+msgid "Back to Home"
+msgstr "Volver al Inicio"
+
+#: templates/kpis/view.html:53
+msgid "Back to Reports"
+msgstr "Volver a Reportes"
+
+#: templates/employees/detail.html:10
+msgid "Back to the directory"
+msgstr "Volver al directorio"
+
+#: templates/auth/user_create.html:128
+msgid "Basic access to the portal"
+msgstr "Acceso básico al portal"
+
+#: templates/kpis/create.html:95 templates/kpis/edit.html:82
+msgid "Both formats are accepted:"
+msgstr "Acepta ambos formatos:"
+
+#: templates/cobranzas/detalle_cliente.html:63
+msgid "Breadcrumb"
+msgstr "Ruta de navegación"
+
+#: templates/kpis/create.html:76
+msgid "Briefly describe the report..."
+msgstr "Describe brevemente el contenido del reporte..."
+
+#: templates/kpis/index.html:89
+msgid "By:"
+msgstr "Por:"
+
+#: i18n.py:50
+msgid "Call"
+msgstr "Llamada"
+
+#: templates/announcements/create.html:75 templates/auth/user_create.html:140
+#: templates/auth/user_edit.html:142 templates/documents/upload.html:69
+#: templates/kpis/create.html:117 templates/kpis/edit.html:115
+#: templates/tickets/create.html:78 templates/vacations/index.html:161
+#: templates/vacations/request.html:71
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: i18n.py:23
+msgid "Cancelled"
+msgstr "Cancelada"
+
+#: templates/documents/index.html:51 templates/documents/upload.html:39
+#: templates/kpis/create.html:104 templates/kpis/edit.html:91
+#: templates/tickets/create.html:44 templates/tickets/index.html:30
+#: templates/tickets/index.html:94
+msgid "Category"
+msgstr "Categoría"
+
+#: templates/kpis/view.html:106 templates/tickets/detail.html:94
+msgid "Category:"
+msgstr "Categoría:"
+
+#: templates/auth/user_edit.html:102
+msgid "Change Password (Optional)"
+msgstr "Cambiar Contraseña (Opcional)"
+
+#: templates/auth/user_edit.html:134
+msgid "Changes take effect as soon as you save."
+msgstr "Los cambios se aplicarán inmediatamente al guardar."
+
+#: templates/kpis/view.html:123
+msgid "Check that the embed URL is correct"
+msgstr "Verifica que la URL de embed sea correcta"
+
+#: i18n.py:111
+msgid "Check the embed URL or contact the administrator"
+msgstr "Por favor, verifica la URL de embed o contacta al administrador"
+
+#: templates/kpis/view.html:125
+msgid "Check the report's sharing settings"
+msgstr "Revisa la configuración de compartir del reporte"
+
+#: i18n.py:119
+msgid "Classification"
+msgstr "Clasificación"
+
+#: i18n.py:143
+msgid "Cleaning and preparing data"
+msgstr "Limpieza y preparación de datos"
+
+#: i18n.py:96
+msgid "Clear all conversation history? This cannot be undone."
+msgstr ""
+"¿Estás seguro de que deseas limpiar todo el historial de conversación? "
+"Esta acción no se puede deshacer."
+
+#: i18n.py:66
+msgid "Clear history"
+msgstr "Limpiar historial"
+
+#: templates/kpis/create.html:145
+msgid "Click:"
+msgstr "Click en:"
+
+#: i18n.py:68 templates/kpis/index.html:49 templates/vacations/index.html:147
+msgid "Close"
+msgstr "Cerrar"
+
+#: i18n.py:27
+msgid "Closed"
+msgstr "Cerrado"
+
+#: i18n.py:168
+msgid "Clustering"
+msgstr "Agrupación"
+
+#: templates/cobranzas/index.html:166
+msgid "Code"
+msgstr "Código"
+
+#: templates/cobranzas/detalle_cliente.html:79
+#: templates/cobranzas/detalle_cliente.html:99
+msgid "Code:"
+msgstr "Código:"
+
+#: templates/base.html:69 templates/cobranzas/detalle_cliente.html:67
+msgid "Collections"
+msgstr "Cobranzas"
+
+#: templates/cobranzas/index.html:3
+msgid "Collections - Company Intranet"
+msgstr "Módulo de Cobranzas - Portal Intranet"
+
+#: templates/cobranzas/index.html:38
+msgid "Collections Module"
+msgstr "Módulo de Cobranzas"
+
+#: modules/tickets/routes.py:77
+msgid "Comment added successfully"
+msgstr "Comentario agregado exitosamente"
+
+#: templates/tickets/detail.html:31
+msgid "Comments"
+msgstr "Comentarios"
+
+#: templates/vacations/index.html:59 templates/vacations/index.html:155
+msgid "Comments:"
+msgstr "Comentarios:"
+
+#: templates/base.html:29 templates/cobranzas/ml_results.html:3
+msgid "Company Intranet"
+msgstr "Portal Intranet"
+
+#: i18n.py:162
+msgid "Completed"
+msgstr "Completado"
+
+#: i18n.py:123
+msgid "Confidence"
+msgstr "Confianza"
+
+#: templates/auth/user_create.html:67 templates/auth/user_edit.html:123
+msgid "Confirm Password"
+msgstr "Confirmar Contraseña"
+
+#: templates/employees/detail.html:40
+msgid "Contact Information"
+msgstr "Información de Contacto"
+
+#: templates/cobranzas/detalle_cliente.html:106
+msgid "Contact Phone:"
+msgstr "Tel. Contacto:"
+
+#: templates/cobranzas/detalle_cliente.html:105
+msgid "Contact:"
+msgstr "Contacto:"
+
+#: i18n.py:55
+msgid "Contacted"
+msgstr "Contactado"
+
+#: templates/announcements/create.html:33
+msgid "Content"
+msgstr "Contenido"
+
+#: templates/login.html:75
+msgid "Continue with Google"
+msgstr "Continuar con Google"
+
+#: templates/login.html:69
+msgid "Continue with Microsoft"
+msgstr "Continuar con Microsoft"
+
+#: modules/chatbot/routes.py:469
+msgid "Conversation history cleared successfully"
+msgstr "Historial de conversación limpiado exitosamente"
+
+#: templates/kpis/create.html:157
+msgid "Copy all the code"
+msgstr "Copia todo el código"
+
+#: templates/kpis/create.html:156
+msgid "Copy the URL that starts with"
+msgstr "Copia la URL que comienza con"
+
+#: templates/kpis/create.html:151
+msgid "Copy the code"
+msgstr "Copia el código"
+
+#: templates/documents/index.html:9
+msgid "Corporate Documents"
+msgstr "Documentos Corporativos"
+
+#: templates/documents/index.html:3
+msgid "Corporate Documents - Intranet Portal"
+msgstr "Documentos Corporativos - Portal de Intranet"
+
+#: templates/base.html:128
+msgid "Corporate Intranet Portal © 2026"
+msgstr "Portal de Intranet Corporativo © 2026"
+
+#: modules/auth/routes.py:275
+#, python-format
+msgid "Could not activate the user: %(error)s"
+msgstr "Error al activar usuario: %(error)s"
+
+#: modules/chatbot/tools.py:1738
+#, python-format
+msgid "Could not analyze the report: %(error)s"
+msgstr "Error al analizar el reporte: %(error)s"
+
+#: modules/chatbot/tools.py:750
+#, python-format
+msgid ""
+"Could not approve request #%(value)s. Check that the ID is correct and "
+"the request exists."
+msgstr ""
+"No se pudo aprobar la solicitud #%(value)s. Verifica que el ID sea "
+"correcto y que la solicitud exista."
+
+#: modules/chatbot/tools.py:766
+#, python-format
+msgid "Could not approve the request: %(error)s"
+msgstr "Error al aprobar la solicitud: %(error)s"
+
+#: modules/chatbot/tools.py:953
+#, python-format
+msgid "Could not assign the ticket: %(error)s"
+msgstr "Error al asignar el ticket: %(error)s"
+
+#: modules/chatbot/tools.py:937
+#, python-format
+msgid ""
+"Could not assign ticket #%(value)s. Check that the ID is correct and the "
+"ticket exists."
+msgstr ""
+"No se pudo asignar el ticket #%(value)s. Verifica que el ID sea correcto "
+"y que el ticket exista."
+
+#: modules/kpis/routes.py:173
+#, python-format
+msgid "Could not capture the report: %(error)s"
+msgstr "Error al capturar el reporte: %(error)s"
+
+#: i18n.py:98
+#, python-brace-format
+msgid "Could not clear history: {error}"
+msgstr "Error al limpiar historial: {error}"
+
+#: i18n.py:99
+msgid "Could not clear the history."
+msgstr "Error al limpiar el historial."
+
+#: modules/chatbot/routes.py:241 modules/chatbot/routes.py:288
+#: modules/chatbot/routes.py:319 modules/chatbot/routes.py:367
+#: modules/chatbot/routes.py:439 modules/chatbot/routes.py:477
+#: modules/chatbot/routes.py:530
+msgid "Could not complete the assistant request. Please try again."
+msgstr "No se pudo completar la solicitud del asistente. Intenta de nuevo."
+
+#: modules/chatbot/tools.py:1037
+#, python-format
+msgid "Could not create the account: %(error)s"
+msgstr "Error al crear el usuario: %(error)s"
+
+#: modules/chatbot/tools.py:1092
+msgid "Could not create the announcement. Try again or contact support."
+msgstr "No se pudo crear el anuncio. Intenta de nuevo o contacta a soporte."
+
+#: modules/chatbot/tools.py:1110
+#, python-format
+msgid "Could not create the announcement: %(error)s"
+msgstr "Error al crear el anuncio: %(error)s"
+
+#: modules/chatbot/tools.py:652
+#, python-format
+msgid "Could not create the request: %(error)s"
+msgstr "Error al crear la solicitud: %(error)s"
+
+#: modules/chatbot/tools.py:683
+msgid "Could not create the ticket. Try again or contact support."
+msgstr "No se pudo crear el ticket. Intenta de nuevo o contacta a soporte."
+
+#: modules/chatbot/tools.py:702
+#, python-format
+msgid "Could not create the ticket: %(error)s"
+msgstr "Error al crear el ticket: %(error)s"
+
+#: modules/auth/routes.py:164 modules/auth/routes.py:390
+#: modules/auth/routes.py:534
+msgid "Could not create the user account"
+msgstr "Error al crear cuenta de usuario"
+
+#: modules/chatbot/tools.py:1019
+msgid ""
+"Could not create the user. The username or email address may already "
+"exist."
+msgstr ""
+"No se pudo crear el usuario. Es posible que el username o email ya "
+"existan."
+
+#: modules/auth/routes.py:172
+#, python-format
+msgid "Could not create the user: %(error)s"
+msgstr "Error al crear usuario: %(error)s"
+
+#: modules/chatbot/tools.py:627
+msgid "Could not create the vacation request. Try again or contact support."
+msgstr ""
+"No se pudo crear la solicitud de vacaciones. Intenta de nuevo o contacta "
+"a soporte."
+
+#: modules/auth/routes.py:258
+#, python-format
+msgid "Could not deactivate the user: %(error)s"
+msgstr "Error al desactivar usuario: %(error)s"
+
+#: i18n.py:112
+#, python-brace-format
+msgid "Could not enter full screen. Error: {error}"
+msgstr "No se pudo activar la pantalla completa. Error: {error}"
+
+#: modules/chatbot/tools.py:1597
+#, python-format
+msgid "Could not list Power BI reports: %(error)s"
+msgstr "Error al listar reportes de Power BI: %(error)s"
+
+#: i18n.py:116
+msgid "Could not load results"
+msgstr "Error al cargar resultados"
+
+#: i18n.py:139
+msgid "Could not load the KDD process"
+msgstr "Error al cargar el proceso KDD"
+
+#: i18n.py:110
+msgid "Could not load the Power BI report"
+msgstr "Error al cargar el reporte de Power BI"
+
+#: i18n.py:117
+#, python-brace-format
+msgid "Could not load the results: {error}"
+msgstr "Error al cargar los resultados: {error}"
+
+#: modules/chatbot/tools.py:805
+#, python-format
+msgid ""
+"Could not reject request #%(value)s. Check that the ID is correct and the"
+" request exists."
+msgstr ""
+"No se pudo rechazar la solicitud #%(value)s. Verifica que el ID sea "
+"correcto y que la solicitud exista."
+
+#: modules/chatbot/tools.py:821
+#, python-format
+msgid "Could not reject the request: %(error)s"
+msgstr "Error al rechazar la solicitud: %(error)s"
+
+#: modules/chatbot/tools.py:1478
+msgid "Could not retrieve collections metrics"
+msgstr "No se pudieron obtener las métricas de cobranzas"
+
+#: modules/chatbot/tools.py:1802
+#, python-format
+msgid "Could not retrieve filters: %(error)s"
+msgstr "Error al obtener filtros: %(error)s"
+
+#: i18n.py:95
+msgid "Could not retrieve the session summary."
+msgstr "Error al obtener el resumen de la sesión."
+
+#: modules/auth/routes.py:350
+#, python-format
+msgid "Could not retrieve the token: %(error)s"
+msgstr "Error al obtener token: %(error)s"
+
+#: i18n.py:81
+msgid "Could not start a new conversation"
+msgstr "Error al crear nueva conversación"
+
+#: modules/chatbot/tools.py:891
+#, python-format
+msgid "Could not update the ticket: %(error)s"
+msgstr "Error al actualizar el ticket: %(error)s"
+
+#: modules/auth/routes.py:235
+#, python-format
+msgid "Could not update the user: %(error)s"
+msgstr "Error al actualizar usuario: %(error)s"
+
+#: modules/chatbot/tools.py:876
+#, python-format
+msgid ""
+"Could not update ticket #%(value)s. Check that the ID is correct and the "
+"ticket exists."
+msgstr ""
+"No se pudo actualizar el ticket #%(value)s. Verifica que el ID sea "
+"correcto y que el ticket exista."
+
+#: templates/announcements/create.html:3
+msgid "Create Announcement - Intranet Portal"
+msgstr "Crear Anuncio - Portal de Intranet"
+
+#: templates/announcements/create.html:19
+msgid "Create New Announcement"
+msgstr "Crear Nuevo Anuncio"
+
+#: templates/tickets/create.html:19
+msgid "Create New Support Ticket"
+msgstr "Crear Nuevo Ticket de Soporte"
+
+#: templates/auth/user_create.html:19
+msgid "Create New User"
+msgstr "Crear Nuevo Usuario"
+
+#: templates/tickets/create.html:3
+msgid "Create Ticket - Intranet Portal"
+msgstr "Crear Ticket - Portal de Intranet"
+
+#: templates/auth/user_create.html:137
+msgid "Create User"
+msgstr "Crear Usuario"
+
+#: templates/auth/user_create.html:3
+msgid "Create User - Intranet Portal"
+msgstr "Crear Usuario - Portal de Intranet"
+
+#: i18n.py:77
+msgid "Create support ticket"
+msgstr "Crear ticket de soporte"
+
+#: templates/kpis/index.html:135
+msgid "Create the first report"
+msgstr "Crear el primer reporte"
+
+#: templates/kpis/view.html:109
+msgid "Created by:"
+msgstr "Creado por:"
+
+#: templates/kpis/index.html:84 templates/kpis/view.html:107
+#: templates/tickets/detail.html:103
+msgid "Created:"
+msgstr "Creado:"
+
+#: templates/cobranzas/index.html:169
+msgid "Credit Limit"
+msgstr "Límite Crédito"
+
+#: templates/cobranzas/detalle_cliente.html:107
+msgid "Credit Limit:"
+msgstr "Límite de Crédito:"
+
+#: templates/cobranzas/detalle_cliente.html:108
+msgid "Credit Terms:"
+msgstr "Días de Crédito:"
+
+#: templates/kpis/edit.html:59
+msgid "Current Power BI URL"
+msgstr "URL Actual de Power BI"
+
+#: templates/cobranzas/index.html:134
+msgid "Current Receivables"
+msgstr "Cartera Vigente"
+
+#: templates/cobranzas/detalle_cliente.html:3
+msgid "Customer Details -"
+msgstr "Detalle de Cliente -"
+
+#: templates/cobranzas/detalle_cliente.html:93
+msgid "Customer Information"
+msgstr "Información del Cliente"
+
+#: templates/cobranzas/detalle_cliente.html:172
+msgid "Customer Invoices"
+msgstr "Facturas del Cliente"
+
+#: templates/cobranzas/index.html:154
+msgid "Customer List"
+msgstr "Lista de Clientes"
+
+#: modules/cobranzas/routes.py:47
+msgid "Customer not found"
+msgstr "Cliente no encontrado"
+
+#: templates/cobranzas/ml_results_tab.html:26
+msgid "Customer:"
+msgstr "Cliente:"
+
+#: templates/cobranzas/index.html:55
+msgid "Customers"
+msgstr "Clientes"
+
+#: templates/cobranzas/index.html:76
+msgid "Customers with a Balance"
+msgstr "Clientes con Saldo"
+
+#: templates/cobranzas/index.html:49 templates/dashboard.html:10
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: templates/dashboard.html:3
+msgid "Dashboard - Intranet Portal"
+msgstr "Dashboard - Portal de Intranet"
+
+#: i18n.py:146
+msgid "Data Mining"
+msgstr "Data Mining (Minería)"
+
+#: templates/documents/index.html:55 templates/tickets/index.html:33
+#: templates/tickets/index.html:98
+msgid "Date"
+msgstr "Fecha"
+
+#: templates/auth/users.html:48 templates/auth/users.html:128
+msgid "Date Created"
+msgstr "Fecha Creación"
+
+#: templates/vacations/index.html:30 templates/vacations/index.html:87
+msgid "Days"
+msgstr "Días"
+
+#: templates/cobranzas/detalle_cliente.html:186
+msgid "Days Overdue"
+msgstr "Días Vencido"
+
+#: i18n.py:122
+msgid "Days to Pay"
+msgstr "Días Pago"
+
+#: templates/auth/users.html:88
+msgid "Deactivate"
+msgstr "Desactivar"
+
+#: templates/kpis/index.html:111
+msgid "Delete"
+msgstr "Eliminar"
+
+#: templates/auth/user_create.html:95 templates/auth/user_edit.html:68
+msgid "Department"
+msgstr "Departamento"
+
+#: templates/employees/detail.html:65 templates/employees/index.html:52
+msgid "Department:"
+msgstr "Departamento:"
+
+#: templates/documents/upload.html:35
+msgid "Describe the document..."
+msgstr "Describe el contenido del documento..."
+
+#: templates/tickets/create.html:36
+msgid "Describe the issue in detail..."
+msgstr "Describe el problema en detalle..."
+
+#: templates/vacations/request.html:58
+msgid "Describe the reason for your request..."
+msgstr "Describe el motivo de tu solicitud..."
+
+#: templates/documents/upload.html:33 templates/kpis/create.html:74
+#: templates/kpis/edit.html:54
+msgid "Description"
+msgstr "Descripción"
+
+#: i18n.py:151
+msgid "Description:"
+msgstr "Descripción:"
+
+#: templates/cobranzas/ml_results_tab.html:88
+msgid "Detailed Results by Model"
+msgstr "Resultados Detallados por Modelo"
+
+#: i18n.py:154
+msgid "Details:"
+msgstr "Detalles:"
+
+#: templates/kpis/create.html:97 templates/kpis/edit.html:84
+msgid "Direct URL:"
+msgstr "URL directa:"
+
+#: templates/base.html:43
+msgid "Directory"
+msgstr "Directorio"
+
+#: templates/base.html:115 templates/kpis/create.html:59
+#: templates/kpis/edit.html:39
+msgid "Dismiss"
+msgstr "Cerrar"
+
+#: templates/documents/upload.html:25
+msgid "Document Title"
+msgstr "Título del Documento"
+
+#: modules/documents/routes.py:129
+msgid "Document not found"
+msgstr "Documento no encontrado"
+
+#: modules/documents/routes.py:118
+msgid "Document uploaded successfully"
+msgstr "Documento subido exitosamente"
+
+#: templates/base.html:53 templates/dashboard.html:40
+msgid "Documents"
+msgstr "Documentos"
+
+#: templates/documents/index.html:76
+msgid "Download"
+msgstr "Descargar"
+
+#: templates/documents/index.html:56
+msgid "Downloads"
+msgstr "Descargas"
+
+#: templates/cobranzas/detalle_cliente.html:182
+msgid "Due Date"
+msgstr "Fecha Vencimiento"
+
+#: templates/cobranzas/detalle_cliente.html:218
+msgid "Due Today"
+msgstr "Hoy vence"
+
+#: i18n.py:152
+msgid "Duration:"
+msgstr "Duración:"
+
+#: templates/auth/user_create.html:117 templates/auth/user_edit.html:93
+msgid "E.g., Developer, Accountant"
+msgstr "Ej: Desarrollador, Contador, etc."
+
+#: templates/kpis/create.html:70
+msgid "E.g., Monthly Sales Report"
+msgstr "Ej: Reporte de Ventas Mensuales"
+
+#: templates/auth/users.html:80 templates/auth/users.html:160
+#: templates/kpis/index.html:103 templates/kpis/view.html:69
+msgid "Edit"
+msgstr "Editar"
+
+#: templates/kpis/edit.html:31
+msgid "Edit Power BI Report"
+msgstr "Editar Reporte Power BI"
+
+#: templates/kpis/edit.html:3
+msgid "Edit Report -"
+msgstr "Editar Reporte -"
+
+#: templates/auth/user_edit.html:3
+msgid "Edit User - Intranet Portal"
+msgstr "Editar Usuario - Portal de Intranet"
+
+#: templates/auth/user_edit.html:19
+msgid "Edit User:"
+msgstr "Editar Usuario:"
+
+#: i18n.py:51
+msgid "Email"
+msgstr "Email"
+
+#: templates/cobranzas/detalle_cliente.html:101
+#: templates/employees/detail.html:44 templates/employees/index.html:56
+msgid "Email:"
+msgstr "Email:"
+
+#: i18n.py:15 templates/auth/user_create.html:80
+#: templates/auth/user_edit.html:53 templates/vacations/index.html:84
+msgid "Employee"
+msgstr "Empleado"
+
+#: templates/employees/index.html:9
+msgid "Employee Directory"
+msgstr "Directorio de Empleados"
+
+#: templates/employees/index.html:3
+msgid "Employee Directory - Intranet Portal"
+msgstr "Directorio de Empleados - Portal de Intranet"
+
+#: templates/auth/user_create.html:91 templates/auth/user_edit.html:64
+msgid "Employee Information"
+msgstr "Información del Empleado"
+
+#: templates/login.html:17
+msgid "Employee access"
+msgstr "Acceso para empleados"
+
+#: templates/auth/user_create.html:128
+msgid "Employee:"
+msgstr "Empleado:"
+
+#: templates/dashboard.html:21
+msgid "Employees"
+msgstr "Empleados"
+
+#: modules/chatbot/routes.py:52
+msgid "Empty message"
+msgstr "Mensaje vacío"
+
+#: templates/vacations/index.html:29 templates/vacations/index.html:86
+msgid "End Date"
+msgstr "Fecha Fin"
+
+#: templates/language_switch.html:2
+msgid "English"
+msgstr "Inglés"
+
+#: templates/login.html:36
+msgid "Enter your password"
+msgstr "Ingresa tu contraseña"
+
+#: templates/login.html:27
+msgid "Enter your username"
+msgstr "Ingresa tu usuario"
+
+#: templates/error.html:7
+msgid "Error"
+msgstr "Error"
+
+#: templates/error.html:3
+msgid "Error - Intranet Portal"
+msgstr "Error - Portal de Intranet"
+
+#: modules/auth/routes.py:361 modules/auth/routes.py:506
+msgid "Error: Could not retrieve user information"
+msgstr "Error: No se pudo obtener información del usuario"
+
+#: modules/auth/routes.py:510
+msgid "Error: The Google email address is not verified"
+msgstr "Error: El email de Google no está verificado"
+
+#: modules/auth/routes.py:366
+msgid "Error: The Microsoft email address is not verified"
+msgstr "Error: El email de Microsoft no está verificado"
+
+#: i18n.py:128
+msgid "Estimated Days to Pay"
+msgstr "Días para Pago Estimado"
+
+#: i18n.py:90
+msgid "Estimated tokens:"
+msgstr "Tokens estimados:"
+
+#: i18n.py:149
+msgid "Evaluating and interpreting results"
+msgstr "Evaluación e interpretación de resultados"
+
+#: i18n.py:36
+msgid "Event"
+msgstr "Evento"
+
+#: templates/announcements/create.html:60
+msgid "Expiration Date (optional)"
+msgstr "Fecha de Expiración (opcional)"
+
+#: templates/announcements/index.html:77
+msgid "Expires:"
+msgstr "Expira:"
+
+#: templates/employees/detail.html:59
+msgid "Extension:"
+msgstr "Extensión:"
+
+#: i18n.py:165
+msgid "Failed"
+msgstr "Fallido"
+
+#: templates/documents/upload.html:54
+msgid "File"
+msgstr "Archivo"
+
+#: modules/documents/routes.py:78
+msgid ""
+"File type not allowed. Accepted formats: PDF, DOC, DOCX, XLS, XLSX, TXT, "
+"PNG, JPG"
+msgstr ""
+"Tipo de archivo no permitido. Formatos aceptados: PDF, DOC, DOCX, XLS, "
+"XLSX, TXT, PNG, JPG"
+
+#: templates/kpis/create.html:145
+msgid "File → Embed report → Publish to web"
+msgstr "Archivo → Insertar informe → Publicar en la Web"
+
+#: i18n.py:44
+msgid "Finance"
+msgstr "Finanzas"
+
+#: templates/cobranzas/detalle_cliente.html:244
+msgid "Follow-up History"
+msgstr "Historial de Seguimientos"
+
+#: templates/cobranzas/detalle_cliente.html:162
+msgid "Follow-ups"
+msgstr "Seguimientos"
+
+#: i18n.py:41 templates/documents/index.html:34
+msgid "Forms"
+msgstr "Formularios"
+
+#: modules/chatbot/tools.py:1795
+#, python-format
+msgid "Found %(len)s filters available for this report."
+msgstr "Se encontraron %(len)s filtros disponibles para este reporte."
+
+#: templates/auth/user_create.html:33 templates/auth/user_edit.html:32
+#: templates/auth/users.html:45 templates/auth/users.html:125
+msgid "Full Name"
+msgstr "Nombre Completo"
+
+#: templates/kpis/view.html:65
+msgid "Full Screen"
+msgstr "Pantalla Completa"
+
+#: templates/kpis/create.html:98 templates/kpis/edit.html:85
+msgid "Full iframe code:"
+msgstr "Código iframe completo:"
+
+#: templates/auth/user_create.html:131
+msgid "Full system access"
+msgstr "Acceso total al sistema"
+
+#: i18n.py:35
+msgid "General"
+msgstr "General"
+
+#: templates/auth/user_create.html:60 templates/auth/user_edit.html:116
+msgid "Generate a strong password"
+msgstr "Generar contraseña segura"
+
+#: i18n.py:102
+#, python-brace-format
+msgid ""
+"Generated password: {password}\n"
+"\n"
+"Make sure to save it or send it to the user."
+msgstr ""
+"Contraseña generada: {password}\n"
+"\n"
+"Asegúrate de guardarla o enviarla al usuario."
+
+#: templates/kpis/create.html:138
+msgid "Go to app.powerbi.com and select your report"
+msgstr "Ve a app.powerbi.com y selecciona tu reporte"
+
+#: modules/auth/routes.py:464
+#, python-format
+msgid "Google authentication error: %(error_description)s"
+msgstr "Error de autenticación de Google: %(error_description)s"
+
+#: modules/auth/routes.py:416
+msgid "Google authentication is not configured"
+msgstr "La autenticación con Google no está configurada"
+
+#: i18n.py:13
+msgid "HR"
+msgstr "RRHH"
+
+#: templates/auth/user_create.html:129
+msgid "HR:"
+msgstr "RRHH:"
+
+#: templates/kpis/create.html:157
+msgid "HTML to paste:"
+msgstr "HTML para pegar:"
+
+#: templates/kpis/view.html:118
+msgid "Help"
+msgstr "Ayuda"
+
+#: i18n.py:71
+msgid "Hi! I'm your virtual assistant"
+msgstr "¡Hola! Soy tu asistente virtual"
+
+#: i18n.py:30 i18n.py:159 templates/dashboard.html:107
+msgid "High"
+msgstr "Alta"
+
+#: i18n.py:156
+msgid "High Risk"
+msgstr "Riesgo alto"
+
+#: templates/announcements/create.html:67
+msgid "High-priority announcements will be highlighted on the dashboard."
+msgstr "Los anuncios con prioridad alta aparecerán destacados en el dashboard."
+
+#: templates/base.html:38
+msgid "Home"
+msgstr "Inicio"
+
+#: templates/kpis/create.html:132
+msgid "How do I get the code?"
+msgstr "¿Cómo obtener el código?"
+
+#: i18n.py:73
+msgid "How many documents are available?"
+msgstr "¿Cuántos documentos hay disponibles?"
+
+#: templates/auth/user_create.html:81 templates/auth/user_create.html:104
+#: templates/auth/user_edit.html:54 templates/auth/user_edit.html:79
+#: templates/kpis/create.html:110 templates/kpis/edit.html:97
+#: templates/tickets/create.html:48
+msgid "Human Resources"
+msgstr "Recursos Humanos"
+
+#: i18n.py:72
+msgid "I can help with information and actions in the intranet."
+msgstr "Puedo ayudarte con información y acciones en la intranet."
+
+#: i18n.py:76
+msgid "I want to create a support ticket"
+msgstr "Quiero crear un ticket de soporte"
+
+#: templates/auth/user_edit.html:27
+msgid "ID:"
+msgstr "ID:"
+
+#: i18n.py:114
+msgid "If it does not load in a few seconds, check the Power BI URL"
+msgstr "Si no carga en unos segundos, verifica la URL de Power BI"
+
+#: templates/kpis/view.html:120
+msgid "If the report does not load:"
+msgstr "Si el reporte no se carga correctamente:"
+
+#: templates/kpis/create.html:173
+msgid "Important"
+msgstr "Importante"
+
+#: i18n.py:25 i18n.py:164
+msgid "In Progress"
+msgstr "En Proceso"
+
+#: templates/auth/users.html:27
+msgid "Inactive ("
+msgstr "No Activos ("
+
+#: templates/kpis/edit.html:108
+msgid "Inactive reports do not appear in the list"
+msgstr "Los reportes inactivos no se muestran en la lista"
+
+#: modules/auth/routes.py:94
+msgid "Incorrect username or password"
+msgstr "Usuario o contraseña incorrectos"
+
+#: i18n.py:32
+msgid "Information Technology (IT)"
+msgstr "Tecnología (TI)"
+
+#: i18n.py:148
+msgid "Interpretation"
+msgstr "Interpretation (Interpretación)"
+
+#: templates/base.html:6 templates/login.html:16
+msgid "Intranet Portal"
+msgstr "Portal de Intranet"
+
+#: modules/chatbot/tools.py:647
+#, python-format
+msgid "Invalid date format. Use YYYY-MM-DD (e.g., 2026-02-23). Error: %(error)s"
+msgstr ""
+"Formato de fecha inválido. Usa el formato YYYY-MM-DD (ej: 2026-02-23). "
+"Error: %(error)s"
+
+#: modules/chatbot/tools.py:982
+msgid "Invalid email address. Use the format user@example.com"
+msgstr "El formato del email es inválido. Usa el formato: usuario@dominio.com"
+
+#: modules/chatbot/tools.py:1077
+#, python-format
+msgid "Invalid priority. Allowed priorities: %(join)s"
+msgstr "Prioridad inválida. Prioridades permitidas: %(join)s"
+
+#: modules/chatbot/tools.py:1004
+#, python-format
+msgid "Invalid role. Allowed roles: %(join)s"
+msgstr "Rol inválido. Roles permitidos: %(join)s"
+
+#: modules/chatbot/tools.py:862
+#, python-format
+msgid "Invalid status. Allowed statuses: %(join)s"
+msgstr "Estado inválido. Estados permitidos: %(join)s"
+
+#: modules/chatbot/tools.py:1068
+#, python-format
+msgid "Invalid type. Allowed types: %(join)s"
+msgstr "Tipo inválido. Tipos permitidos: %(join)s"
+
+#: templates/cobranzas/detalle_cliente.html:156
+msgid "Invoices"
+msgstr "Facturas"
+
+#: templates/cobranzas/detalle_cliente.html:181
+msgid "Issue Date"
+msgstr "Fecha Emisión"
+
+#: templates/tickets/create.html:34
+msgid "Issue Description"
+msgstr "Descripción del Problema"
+
+#: templates/tickets/create.html:27
+msgid "Issue summary"
+msgstr "Resumen del problema"
+
+#: templates/auth/user_create.html:115 templates/auth/user_edit.html:90
+msgid "Job Title"
+msgstr "Cargo"
+
+#: templates/documents/index.html:71
+msgid "KB"
+msgstr "KB"
+
+#: templates/cobranzas/ml_results_tab.html:10
+msgid "KDD (Knowledge Discovery in Databases)"
+msgstr "KDD (Knowledge Discovery in Databases)"
+
+#: templates/cobranzas/ml_results_tab.html:100
+msgid "KDD Process (Knowledge Discovery in Databases)"
+msgstr "Proceso KDD (Knowledge Discovery in Databases)"
+
+#: modules/cobranzas/routes.py:204
+msgid "KDD process not found"
+msgstr "Proceso KDD no encontrado"
+
+#: templates/kpis/index.html:3
+msgid "KPIs - Power BI"
+msgstr "KPIs - Power BI"
+
+#: templates/kpis/index.html:32
+msgid "KPIs and Power BI Reports"
+msgstr "KPIs y Reportes Power BI"
+
+#: templates/language_switch.html:1
+msgid "Language"
+msgstr "Idioma"
+
+#: i18n.py:85
+msgid "Last message:"
+msgstr "Último mensaje:"
+
+#: i18n.py:125
+msgid "Last run:"
+msgstr "Última ejecución:"
+
+#: templates/tickets/detail.html:107
+msgid "Last updated:"
+msgstr "Última actualización:"
+
+#: templates/vacations/request.html:42
+msgid "Leave Type"
+msgstr "Tipo de Ausencia"
+
+#: templates/auth/user_edit.html:103
+msgid "Leave these fields blank to keep the current password"
+msgstr "Deja estos campos vacíos si no deseas cambiar la contraseña"
+
+#: templates/cobranzas/index.html:167
+msgid "Legal Name"
+msgstr "Razón Social"
+
+#: templates/cobranzas/detalle_cliente.html:98
+msgid "Legal Name:"
+msgstr "Razón Social:"
+
+#: i18n.py:54
+msgid "Letter"
+msgstr "Carta"
+
+#: templates/kpis/create.html:156
+msgid "Link:"
+msgstr "Vínculo:"
+
+#: templates/cobranzas/ml_results_tab.html:39
+msgid "Load Results"
+msgstr "Cargar Resultados"
+
+#: templates/kpis/view.html:83
+msgid "Loading Power BI report..."
+msgstr "Cargando reporte de Power BI..."
+
+#: templates/cobranzas/ml_results_tab.html:63
+msgid "Loading results..."
+msgstr "Cargando resultados..."
+
+#: templates/cobranzas/ml_results_tab.html:61 templates/kpis/view.html:81
+msgid "Loading..."
+msgstr "Cargando..."
+
+#: i18n.py:28 i18n.py:161
+msgid "Low"
+msgstr "Baja"
+
+#: i18n.py:158
+msgid "Low Risk"
+msgstr "Riesgo bajo"
+
+#: templates/cobranzas/index.html:61 templates/cobranzas/ml_results.html:3
+#: templates/cobranzas/ml_results.html:7
+msgid "ML Results"
+msgstr "Resultados ML"
+
+#: templates/cobranzas/ml_results_tab.html:6
+msgid "Machine Learning Model Results - KDD Methodology"
+msgstr "Resultados de Modelos de Machine Learning - Metodología KDD"
+
+#: i18n.py:33
+msgid "Maintenance"
+msgstr "Mantenimiento"
+
+#: templates/kpis/view.html:124
+msgid "Make sure you have access in Power BI"
+msgstr "Asegúrate de tener permisos en Power BI"
+
+#: templates/tickets/detail.html:116
+msgid "Manage Ticket (Admin/Support)"
+msgstr "Gestión (Admin/Soporte)"
+
+#: templates/auth/user_create.html:129
+msgid "Manage employees and vacation requests"
+msgstr "Gestión de empleados y vacaciones"
+
+#: templates/auth/user_create.html:130
+msgid "Manage tickets"
+msgstr "Gestión de tickets"
+
+#: templates/auth/user_create.html:107 templates/auth/user_edit.html:82
+msgid "Management"
+msgstr "Dirección"
+
+#: i18n.py:40 templates/documents/index.html:31
+msgid "Manuals"
+msgstr "Manuales"
+
+#: i18n.py:46
+msgid "Marketing"
+msgstr "Marketing"
+
+#: templates/documents/upload.html:60
+msgid ""
+"Maximum size: 16 MB. Allowed formats: PDF, DOC, DOCX, XLS, XLSX, TXT, "
+"PNG, JPG"
+msgstr ""
+"Tamaño máximo: 16 MB. Formatos permitidos: PDF, DOC, DOCX, XLS, XLSX, "
+"TXT, PNG, JPG"
+
+#: i18n.py:18
+msgid "Medical Leave"
+msgstr "Licencia Médica"
+
+#: i18n.py:29 i18n.py:160
+msgid "Medium"
+msgstr "Media"
+
+#: i18n.py:157
+msgid "Medium Risk"
+msgstr "Riesgo medio"
+
+#: modules/auth/routes.py:325
+#, python-format
+msgid "Microsoft authentication error: %(error_description)s"
+msgstr "Error de autenticación de Microsoft: %(error_description)s"
+
+#: modules/auth/routes.py:287
+msgid "Microsoft authentication is not configured"
+msgstr "La autenticación con Microsoft no está configurada"
+
+#: i18n.py:118
+msgid "Model"
+msgstr "Modelo"
+
+#: templates/cobranzas/ml_results_tab.html:74
+msgid "Model Comparison"
+msgstr "Comparación entre Modelos"
+
+#: i18n.py:135
+msgid "Model Explanation"
+msgstr "Explicación del Modelo"
+
+#: templates/dashboard.html:163 templates/tickets/index.html:20
+msgid "My Tickets"
+msgstr "Mis Tickets"
+
+#: templates/dashboard.html:133
+msgid "My Vacation"
+msgstr "Mis Vacaciones"
+
+#: templates/vacations/index.html:20
+msgid "My Vacation Requests"
+msgstr "Mis Solicitudes de Vacaciones"
+
+#: templates/announcements/index.html:14
+msgid "New Announcement"
+msgstr "Nuevo Anuncio"
+
+#: templates/auth/user_edit.html:107
+msgid "New Password"
+msgstr "Nueva Contraseña"
+
+#: templates/vacations/index.html:13
+msgid "New Request"
+msgstr "Nueva Solicitud"
+
+#: templates/tickets/index.html:13
+msgid "New Ticket"
+msgstr "Nuevo Ticket"
+
+#: templates/kpis/edit.html:76
+msgid "New URL detected:"
+msgstr "Nueva URL detectada:"
+
+#: templates/auth/users.html:13
+msgid "New User"
+msgstr "Nuevo Usuario"
+
+#: i18n.py:67
+msgid "New conversation"
+msgstr "Nueva conversación"
+
+#: modules/chatbot/routes.py:311
+msgid "New session created"
+msgstr "Nueva sesión creada"
+
+#: templates/cobranzas/detalle_cliente.html:300
+msgid "Next follow-up:"
+msgstr "Próximo seguimiento:"
+
+#: i18n.py:56
+msgid "No Answer"
+msgstr "No Contesta"
+
+#: i18n.py:138
+msgid "No KDD process information is available"
+msgstr "No hay información del proceso KDD disponible"
+
+#: templates/cobranzas/ml_results_tab.html:115
+msgid "No ML results were found for the selected customer."
+msgstr "No se encontraron resultados de ML para el cliente seleccionado."
+
+#: templates/dashboard.html:124
+msgid "No announcements available"
+msgstr "No hay anuncios disponibles"
+
+#: templates/cobranzas/index.html:110
+msgid "No collections data is available"
+msgstr "No hay datos de cobranza disponibles"
+
+#: templates/tickets/detail.html:45
+msgid "No comments yet."
+msgstr "No hay comentarios aún."
+
+#: modules/cobranzas/routes.py:166
+msgid "No customer specified"
+msgstr "Cliente no especificado"
+
+#: modules/chatbot/tools.py:1296 modules/chatbot/tools.py:1322
+#: modules/chatbot/tools.py:1361 modules/chatbot/tools.py:1400
+#, python-format
+msgid "No customer was found with ID %(cliente_id)s"
+msgstr "No se encontró el cliente con ID %(cliente_id)s"
+
+#: modules/chatbot/tools.py:1274
+#, python-format
+msgid "No customers matched the search term \"%(termino)s\""
+msgstr "No se encontraron clientes con el término \"%(termino)s\""
+
+#: i18n.py:150
+msgid "No data"
+msgstr "Sin datos"
+
+#: templates/employees/detail.html:31
+msgid "No department"
+msgstr "Sin departamento"
+
+#: templates/kpis/index.html:79
+msgid "No description"
+msgstr "Sin descripción"
+
+#: templates/employees/index.html:85
+#, python-format
+msgid "No employees match your search \"%(search)s\"."
+msgstr "No se encontraron empleados que coincidan con tu búsqueda \"%(search)s\"."
+
+#: i18n.py:101
+msgid "No file selected"
+msgstr "Ningún archivo seleccionado"
+
+#: i18n.py:155
+msgid "No information is available for this stage"
+msgstr "No hay información disponible para esta etapa"
+
+#: templates/employees/detail.html:29 templates/employees/index.html:43
+msgid "No job title assigned"
+msgstr "Sin cargo asignado"
+
+#: templates/cobranzas/detalle_cliente.html:144
+msgid "No portfolio information is available"
+msgstr "No hay información de cartera disponible"
+
+#: templates/vacations/index.html:102
+msgid "No reason given"
+msgstr "Sin motivo"
+
+#: modules/chatbot/tools.py:1766
+#, python-format
+msgid "No report was found with ID %(report_id)s."
+msgstr "No se encontró el reporte con ID %(report_id)s."
+
+#: modules/chatbot/tools.py:1629
+#, python-format
+msgid ""
+"No report was found with ID %(report_id)s. Use list_powerbi_reports to "
+"see the available reports."
+msgstr ""
+"No se encontró el reporte con ID %(report_id)s. Usa list_powerbi_reports "
+"para ver los reportes disponibles."
+
+#: templates/kpis/index.html:129
+msgid "No reports available"
+msgstr "No hay reportes disponibles"
+
+#: templates/cobranzas/ml_results_tab.html:115
+msgid "No results:"
+msgstr "Sin resultados:"
+
+#: modules/chatbot/tools.py:923
+#, python-format
+msgid "No user exists with ID %(value)s"
+msgstr "El usuario con ID %(value)s no existe"
+
+#: i18n.py:93
+msgid "None"
+msgstr "Ninguna"
+
+#: templates/employees/detail.html:66 templates/employees/index.html:52
+msgid "Not assigned"
+msgstr "No asignado"
+
+#: modules/chatbot/routes.py:35
+msgid "Not signed in"
+msgstr "No autenticado"
+
+#: templates/announcements/create.html:67 templates/auth/user_create.html:126
+#: templates/tickets/create.html:70 templates/vacations/request.html:63
+msgid "Note:"
+msgstr "Nota:"
+
+#: i18n.py:37
+msgid "Notice"
+msgstr "Comunicado"
+
+#: templates/cobranzas/detalle_cliente.html:180
+msgid "Number"
+msgstr "Número"
+
+#: templates/login.html:59
+msgid "OR"
+msgstr "O"
+
+#: modules/chatbot/tools.py:1047
+msgid "Only administrators can create announcements"
+msgstr "Solo los administradores pueden crear anuncios"
+
+#: modules/chatbot/tools.py:965
+msgid "Only administrators can create users"
+msgstr "Solo los administradores pueden crear usuarios"
+
+#: modules/chatbot/tools.py:1116
+msgid "Only administrators can view system statistics"
+msgstr "Solo los administradores pueden ver estadísticas del sistema"
+
+#: templates/kpis/create.html:180
+msgid "Only use this option if the content can be shared publicly."
+msgstr "Solo usa esta opción si el contenido puede ser compartido públicamente."
+
+#: i18n.py:24
+msgid "Open"
+msgstr "Abierto"
+
+#: templates/dashboard.html:59
+msgid "Open Tickets"
+msgstr "Tickets Abiertos"
+
+#: i18n.py:63
+msgid "Open virtual assistant"
+msgstr "Abrir asistente virtual"
+
+#: templates/kpis/create.html:137
+msgid "Open your report in Power BI"
+msgstr "Abre tu reporte en Power BI"
+
+#: i18n.py:45 templates/auth/user_create.html:106
+#: templates/auth/user_edit.html:81
+msgid "Operations"
+msgstr "Operaciones"
+
+#: templates/kpis/edit.html:69
+msgid "Optional - leave blank to keep the current URL"
+msgstr "Opcional - deja vacío para no cambiar"
+
+#: i18n.py:19
+msgid "Other"
+msgstr "Otro"
+
+#: i18n.py:42
+msgid "Other Documents"
+msgstr "Otros"
+
+#: templates/cobranzas/detalle_cliente.html:141
+#: templates/cobranzas/detalle_cliente.html:184
+msgid "Outstanding Balance"
+msgstr "Saldo Pendiente"
+
+#: templates/cobranzas/detalle_cliente.html:133
+#: templates/cobranzas/index.html:84
+msgid "Outstanding Invoices"
+msgstr "Facturas Pendientes"
+
+#: i18n.py:49
+msgid "Overdue"
+msgstr "Vencida"
+
+#: templates/cobranzas/detalle_cliente.html:137
+#: templates/cobranzas/index.html:92
+msgid "Overdue Invoices"
+msgstr "Facturas Vencidas"
+
+#: templates/cobranzas/index.html:121
+msgid "Overdue Receivables"
+msgstr "Cartera Vencida"
+
+#: templates/404.html:11
+msgid "Page Not Found"
+msgstr "Página no encontrada"
+
+#: templates/404.html:3
+msgid "Page Not Found - Intranet Portal"
+msgstr "Página no encontrada - Portal de Intranet"
+
+#: i18n.py:48
+msgid "Paid"
+msgstr "Pagada"
+
+#: i18n.py:47
+msgid "Partial"
+msgstr "Parcial"
+
+#: templates/auth/user_create.html:51 templates/login.html:32
+msgid "Password"
+msgstr "Contraseña"
+
+#: templates/kpis/create.html:165
+msgid "Paste either format in the Power BI Code field above"
+msgstr "Pega cualquiera de los dos en el campo \"Código de Power BI\" arriba"
+
+#: templates/kpis/edit.html:72
+msgid "Paste here only if you want to change the report URL..."
+msgstr "Solo pega aquí si quieres cambiar la URL del reporte..."
+
+#: templates/kpis/create.html:163
+msgid "Paste it here"
+msgstr "Pega aquí"
+
+#: templates/kpis/create.html:85
+msgid "Paste the full iframe code OR just the URL..."
+msgstr "Pega aquí el código iframe completo O solo la URL..."
+
+#: i18n.py:59
+msgid "Payment Made"
+msgstr "Pago Realizado"
+
+#: i18n.py:121
+msgid "Payment Prob."
+msgstr "Prob. Pago"
+
+#: i18n.py:127
+msgid "Payment Probability"
+msgstr "Probabilidad de Pago"
+
+#: i18n.py:58
+msgid "Payment Refused"
+msgstr "Rechaza Pago"
+
+#: i18n.py:20 i18n.py:163 templates/vacations/index.html:54
+msgid "Pending"
+msgstr "Pendiente"
+
+#: modules/cobranzas/routes.py:95 modules/cobranzas/routes.py:131
+#: modules/cobranzas/routes.py:160 modules/cobranzas/routes.py:199
+#: modules/cobranzas/routes.py:228
+msgid "Permission denied"
+msgstr "Sin permisos"
+
+#: i18n.py:17
+msgid "Personal Leave"
+msgstr "Permiso"
+
+#: templates/cobranzas/detalle_cliente.html:104
+#: templates/employees/detail.html:52 templates/employees/index.html:62
+msgid "Phone:"
+msgstr "Teléfono:"
+
+#: modules/auth/routes.py:72
+msgid "Please complete all fields"
+msgstr "Por favor completa todos los campos"
+
+#: templates/tickets/create.html:38
+msgid "Please describe the issue"
+msgstr "Por favor describe el problema"
+
+#: templates/auth/user_create.html:119 templates/auth/user_edit.html:95
+msgid "Please enter a job title"
+msgstr "Por favor ingresa un cargo"
+
+#: i18n.py:107
+msgid "Please enter a report title"
+msgstr "Por favor, ingresa un título para el reporte"
+
+#: modules/documents/routes.py:73 templates/announcements/create.html:28
+#: templates/documents/upload.html:28 templates/tickets/create.html:29
+msgid "Please enter a title"
+msgstr "Por favor ingresa un título"
+
+#: templates/auth/user_create.html:29
+msgid "Please enter a username"
+msgstr "Por favor ingresa un nombre de usuario"
+
+#: templates/auth/user_create.html:45 templates/auth/user_edit.html:44
+msgid "Please enter a valid email address"
+msgstr "Por favor ingresa un email válido"
+
+#: templates/announcements/create.html:37
+msgid "Please enter the content"
+msgstr "Por favor ingresa el contenido"
+
+#: templates/vacations/request.html:36
+msgid "Please enter the end date"
+msgstr "Por favor ingresa la fecha de fin"
+
+#: templates/auth/user_create.html:36 templates/auth/user_edit.html:36
+msgid "Please enter the full name"
+msgstr "Por favor ingresa el nombre completo"
+
+#: templates/vacations/request.html:29
+msgid "Please enter the start date"
+msgstr "Por favor ingresa la fecha de inicio"
+
+#: i18n.py:108
+msgid "Please paste valid Power BI code"
+msgstr "Por favor, pega un código válido de Power BI"
+
+#: templates/documents/upload.html:49 templates/tickets/create.html:54
+msgid "Please select a category"
+msgstr "Por favor selecciona una categoría"
+
+#: i18n.py:115
+msgid "Please select a customer"
+msgstr "Por favor, seleccione un cliente"
+
+#: templates/auth/user_create.html:111 templates/auth/user_edit.html:86
+msgid "Please select a department"
+msgstr "Por favor selecciona un departamento"
+
+#: modules/documents/routes.py:69 templates/documents/upload.html:57
+msgid "Please select a file"
+msgstr "Por favor selecciona un archivo"
+
+#: templates/auth/user_create.html:86 templates/auth/user_edit.html:59
+msgid "Please select a role"
+msgstr "Por favor selecciona un rol"
+
+#: templates/vacations/request.html:51
+msgid "Please select a type"
+msgstr "Por favor selecciona un tipo"
+
+#: i18n.py:38 templates/documents/index.html:25
+msgid "Policies"
+msgstr "Políticas"
+
+#: templates/cobranzas/detalle_cliente.html:123
+msgid "Portfolio Summary"
+msgstr "Resumen de Cartera"
+
+#: templates/cobranzas/index.html:40
+msgid "Portfolio management and predictive analytics with machine learning"
+msgstr "Gestión integral de cartera y análisis predictivo con Machine Learning"
+
+#: templates/kpis/create.html:81
+msgid "Power BI Code *"
+msgstr "Código de Power BI *"
+
+#: templates/kpis/create.html:153
+msgid "Power BI will show two options:"
+msgstr "Power BI te mostrará dos opciones:"
+
+#: i18n.py:169
+msgid "Prediction"
+msgstr "Predicción"
+
+#: i18n.py:126
+msgid "Prediction Score"
+msgstr "Score Predicción"
+
+#: i18n.py:142
+msgid "Preprocessing"
+msgstr "Preprocessing (Preprocesamiento)"
+
+#: templates/kpis/edit.html:119
+msgid "Preview"
+msgstr "Vista Previa"
+
+#: i18n.py:124 templates/announcements/create.html:52
+#: templates/tickets/create.html:58 templates/tickets/index.html:31
+#: templates/tickets/index.html:95
+msgid "Priority"
+msgstr "Prioridad"
+
+#: i18n.py:134 templates/announcements/index.html:58
+#: templates/tickets/detail.html:83
+msgid "Priority:"
+msgstr "Prioridad:"
+
+#: i18n.py:39 templates/documents/index.html:28
+msgid "Procedures"
+msgstr "Procedimientos"
+
+#: i18n.py:57
+msgid "Promise to Pay"
+msgstr "Promesa de Pago"
+
+#: templates/cobranzas/detalle_cliente.html:290
+msgid "Promise to pay:"
+msgstr "Promesa de pago:"
+
+#: templates/announcements/create.html:72
+msgid "Publish Announcement"
+msgstr "Publicar Anuncio"
+
+#: templates/kpis/create.html:143
+msgid "Publish to the web"
+msgstr "Publica en la Web"
+
+#: templates/kpis/create.html:177
+msgid ""
+"Publishing to the web makes the report public. Anyone with the link can "
+"view it."
+msgstr ""
+"Al usar \"Publicar en la Web\", el reporte será público y cualquiera con "
+"el enlace podrá verlo."
+
+#: templates/cobranzas/detalle_cliente.html:100
+msgid "RFC:"
+msgstr "RFC:"
+
+#: templates/vacations/index.html:89
+msgid "Reason"
+msgstr "Motivo"
+
+#: templates/vacations/request.html:56
+msgid "Reason (optional)"
+msgstr "Motivo (opcional)"
+
+#: templates/dashboard.html:97
+msgid "Recent Announcements"
+msgstr "Anuncios Recientes"
+
+#: i18n.py:132
+msgid "Recommendations"
+msgstr "Recomendaciones"
+
+#: i18n.py:130
+msgid "Recoverable Amount"
+msgstr "Monto Recuperable"
+
+#: i18n.py:167
+msgid "Regression"
+msgstr "Regresión"
+
+#: templates/vacations/index.html:121 templates/vacations/index.html:162
+msgid "Reject"
+msgstr "Rechazar"
+
+#: templates/vacations/index.html:146
+msgid "Reject Request"
+msgstr "Rechazar Solicitud"
+
+#: i18n.py:22
+msgid "Rejected"
+msgstr "Rechazada"
+
+#: templates/login.html:44
+msgid "Remember me on this device"
+msgstr "Recordarme en este dispositivo"
+
+#: templates/kpis/view.html:104
+msgid "Report Information"
+msgstr "Información del Reporte"
+
+#: templates/kpis/create.html:68 templates/kpis/edit.html:48
+msgid "Report Title *"
+msgstr "Título del Reporte *"
+
+#: modules/kpis/routes.py:59
+msgid "Report created successfully"
+msgstr "Reporte creado exitosamente"
+
+#: modules/kpis/routes.py:105
+msgid "Report deleted"
+msgstr "Reporte eliminado"
+
+#: modules/kpis/routes.py:29 modules/kpis/routes.py:75
+msgid "Report not found"
+msgstr "Reporte no encontrado"
+
+#: modules/kpis/routes.py:90
+msgid "Report updated successfully"
+msgstr "Reporte actualizado exitosamente"
+
+#: modules/kpis/routes.py:131
+#, python-format
+msgid "Report with ID %(report_id)s not found"
+msgstr "Reporte con ID %(report_id)s no encontrado"
+
+#: templates/vacations/index.html:33
+msgid "Request Date"
+msgstr "Fecha Solicitud"
+
+#: templates/vacations/request.html:19
+msgid "Request Vacation"
+msgstr "Solicitar Vacaciones"
+
+#: templates/vacations/request.html:3
+msgid "Request Vacation - Intranet Portal"
+msgstr "Solicitar Vacaciones - Portal de Intranet"
+
+#: modules/vacations/routes.py:71
+msgid "Request approved successfully"
+msgstr "Solicitud aprobada exitosamente"
+
+#: modules/vacations/routes.py:85
+msgid "Request rejected"
+msgstr "Solicitud rechazada"
+
+#: templates/tickets/index.html:93
+msgid "Requester"
+msgstr "Solicitante"
+
+#: templates/tickets/detail.html:97
+msgid "Requester:"
+msgstr "Solicitante:"
+
+#: i18n.py:26
+msgid "Resolved"
+msgstr "Resuelto"
+
+#: templates/cobranzas/ml_results_tab.html:10
+msgid "Results from machine learning models applied to collections data using"
+msgstr ""
+"Visualización de resultados de modelos de ML aplicados sobre la data de "
+"cobranzas, siguiendo la metodología"
+
+#: templates/auth/user_create.html:77 templates/auth/user_edit.html:50
+#: templates/auth/users.html:47 templates/auth/users.html:127
+msgid "Role"
+msgstr "Rol"
+
+#: templates/base.html:95
+msgid "Role:"
+msgstr "Rol:"
+
+#: modules/cobranzas/routes.py:136
+msgid "Run not found"
+msgstr "Ejecución no encontrada"
+
+#: i18n.py:147
+msgid "Running the ML algorithm"
+msgstr "Aplicación del algoritmo ML"
+
+#: i18n.py:43
+msgid "Sales"
+msgstr "Ventas"
+
+#: templates/auth/user_edit.html:139
+msgid "Save Changes"
+msgstr "Guardar Cambios"
+
+#: templates/kpis/create.html:120
+msgid "Save Report"
+msgstr "Guardar Reporte"
+
+#: templates/kpis/edit.html:61
+msgid "Saved URL:"
+msgstr "URL guardada:"
+
+#: i18n.py:120
+msgid "Score"
+msgstr "Score"
+
+#: templates/employees/index.html:15
+msgid "Search"
+msgstr "Buscar"
+
+#: templates/cobranzas/index.html:159
+msgid "Search by name, code, or RFC..."
+msgstr "Buscar por nombre, código o RFC..."
+
+#: templates/employees/index.html:14
+msgid "Search for an employee..."
+msgstr "Buscar empleado..."
+
+#: templates/kpis/create.html:177
+msgid "Security note:"
+msgstr "Nota de seguridad:"
+
+#: i18n.py:131
+msgid "Segment"
+msgstr "Segmento"
+
+#: templates/cobranzas/ml_results_tab.html:22
+msgid "Select Customer"
+msgstr "Seleccionar Cliente"
+
+#: templates/documents/upload.html:41 templates/tickets/create.html:46
+msgid "Select a category..."
+msgstr "Selecciona una categoría..."
+
+#: templates/auth/user_create.html:97 templates/auth/user_edit.html:70
+msgid "Select a department"
+msgstr "Selecciona un departamento"
+
+#: templates/auth/user_create.html:79 templates/auth/user_edit.html:52
+msgid "Select a role"
+msgstr "Selecciona un rol"
+
+#: templates/vacations/request.html:44
+msgid "Select a type..."
+msgstr "Selecciona un tipo..."
+
+#: i18n.py:141
+msgid "Selecting relevant data"
+msgstr "Selección de datos relevantes"
+
+#: i18n.py:140
+msgid "Selection"
+msgstr "Selection (Selección)"
+
+#: i18n.py:69
+msgid "Send"
+msgstr "Enviar"
+
+#: templates/500.html:11
+msgid "Server Error"
+msgstr "Error del servidor"
+
+#: templates/500.html:3
+msgid "Server Error - Intranet Portal"
+msgstr "Error del servidor - Portal de Intranet"
+
+#: i18n.py:83
+msgid "Session Summary"
+msgstr "Resumen de Sesión"
+
+#: templates/auth/user_create.html:126
+msgid "Share the sign-in credentials with the user securely."
+msgstr "Comparte las credenciales de acceso con el usuario de forma segura."
+
+#: templates/login.html:51
+msgid "Sign In"
+msgstr "Iniciar Sesión"
+
+#: templates/login.html:3
+msgid "Sign In - Intranet Portal"
+msgstr "Iniciar Sesión - Portal de Intranet"
+
+#: templates/base.html:98
+msgid "Sign Out"
+msgstr "Cerrar Sesión"
+
+#: modules/chatbot/llm_client.py:320
+#, python-format
+msgid ""
+"Simulated response for: \"%(message)s\". This is development mode. Set "
+"LLM_API_KEY to use a real LLM."
+msgstr ""
+"Respuesta simulada para: \"%(message)s\". Este es el modo de desarrollo. "
+"Configura LLM_API_KEY para usar un LLM real."
+
+#: templates/documents/index.html:53
+msgid "Size"
+msgstr "Tamaño"
+
+#: i18n.py:166
+msgid "Skipped"
+msgstr "Omitido"
+
+#: i18n.py:79
+msgid "Sorry, I can't connect to the server right now. Please try again later."
+msgstr ""
+"Lo siento, no puedo conectarme con el servidor en este momento. Por "
+"favor, intenta más tarde."
+
+#: modules/chatbot/routes.py:222
+msgid ""
+"Sorry, I had trouble processing your request. Could you rephrase your "
+"question?"
+msgstr ""
+"Lo siento, he tenido problemas para procesar tu solicitud. ¿Podrías "
+"reformular tu pregunta?"
+
+#: i18n.py:78
+#, python-brace-format
+msgid "Sorry, an error occurred: {error}"
+msgstr "Lo siento, ha ocurrido un error: {error}"
+
+#: templates/404.html:13
+msgid "Sorry, the page you are looking for does not exist or has moved."
+msgstr "Lo sentimos, la página que buscas no existe o ha sido movida."
+
+#: templates/language_switch.html:2
+msgid "Spanish"
+msgstr "Español"
+
+#: templates/vacations/index.html:28 templates/vacations/index.html:85
+msgid "Start Date"
+msgstr "Fecha Inicio"
+
+#: templates/employees/detail.html:71
+msgid "Start Date:"
+msgstr "Fecha de ingreso:"
+
+#: i18n.py:80
+msgid "Start a new conversation? Your current history will be lost."
+msgstr ""
+"¿Estás seguro de que quieres iniciar una nueva conversación? Se perderá "
+"el historial actual."
+
+#: i18n.py:84
+msgid "Started:"
+msgstr "Iniciada:"
+
+#: i18n.py:86
+msgid "Statistics:"
+msgstr "Estadísticas:"
+
+#: templates/cobranzas/detalle_cliente.html:185 templates/tickets/index.html:32
+#: templates/tickets/index.html:96 templates/vacations/index.html:32
+#: templates/vacations/index.html:90
+msgid "Status"
+msgstr "Estado"
+
+#: templates/tickets/detail.html:72
+msgid "Status:"
+msgstr "Estado:"
+
+#: templates/tickets/detail.html:58
+msgid "Submit Comment"
+msgstr "Enviar Comentario"
+
+#: templates/vacations/request.html:68
+msgid "Submit Request"
+msgstr "Enviar Solicitud"
+
+#: templates/tickets/create.html:75
+msgid "Submit Ticket"
+msgstr "Enviar Ticket"
+
+#: i18n.py:14 templates/auth/user_create.html:82
+#: templates/auth/user_edit.html:55 templates/base.html:63
+msgid "Support"
+msgstr "Soporte"
+
+#: templates/tickets/index.html:9
+msgid "Support System"
+msgstr "Sistema de Soporte"
+
+#: templates/auth/user_create.html:130
+msgid "Support:"
+msgstr "Soporte:"
+
+#: templates/auth/user_create.html:103 templates/auth/user_edit.html:78
+msgid "Technology"
+msgstr "Tecnología"
+
+#: i18n.py:109
+msgid "The Power BI URL is invalid"
+msgstr "La URL de Power BI no es válida"
+
+#: modules/announcements/routes.py:48
+msgid "The announcement view is under development"
+msgstr "Vista de anuncio en desarrollo"
+
+#: modules/chatbot/tools.py:915
+msgid "The assignee's user ID is required"
+msgstr "Se requiere el ID del usuario al que se asignará el ticket"
+
+#: modules/chatbot/tools.py:611 modules/vacations/routes.py:52
+msgid "The end date must be after the start date"
+msgstr "La fecha de fin debe ser posterior a la fecha de inicio"
+
+#: modules/chatbot/tools.py:974
+#, python-format
+msgid "The field \"%(field)s\" is required and cannot be empty"
+msgstr "El campo \"%(field)s\" es requerido y no puede estar vacío"
+
+#: modules/documents/routes.py:134
+msgid "The file is not available on the server"
+msgstr "El archivo no está disponible en el servidor"
+
+#: modules/documents/routes.py:90
+msgid "The file type does not match its extension"
+msgstr "El tipo de archivo no coincide con su extensión"
+
+#: modules/chatbot/tools.py:996
+msgid "The password must be at least 6 characters long"
+msgstr "La contraseña debe tener al menos 6 caracteres"
+
+#: modules/auth/routes.py:26 templates/auth/user_create.html:63
+#: templates/auth/user_edit.html:119
+msgid "The password must be at least 8 characters long"
+msgstr "La contraseña debe tener al menos 8 caracteres"
+
+#: modules/auth/routes.py:30
+msgid "The password must contain at least one lowercase letter"
+msgstr "La contraseña debe contener al menos una letra minúscula"
+
+#: modules/auth/routes.py:32
+msgid "The password must contain at least one number"
+msgstr "La contraseña debe contener al menos un número"
+
+#: modules/auth/routes.py:28
+msgid "The password must contain at least one uppercase letter"
+msgstr "La contraseña debe contener al menos una letra mayúscula"
+
+#: i18n.py:103 modules/auth/routes.py:146 modules/auth/routes.py:211
+msgid "The passwords do not match"
+msgstr "Las contraseñas no coinciden"
+
+#: templates/auth/user_create.html:71 templates/auth/user_edit.html:127
+msgid "The passwords must match"
+msgstr "Las contraseñas deben coincidir"
+
+#: modules/chatbot/tools.py:1636
+#, python-format
+msgid "The report \"%(value)s\" is currently inactive."
+msgstr "El reporte \"%(value)s\" no está activo actualmente."
+
+#: modules/kpis/routes.py:139
+msgid "The report is not active"
+msgstr "El reporte no está activo"
+
+#: i18n.py:113
+msgid "The report is taking longer than expected"
+msgstr "El reporte está tardando más de lo esperado"
+
+#: templates/tickets/create.html:70
+msgid "The support team will review your ticket and contact you shortly."
+msgstr "El equipo de soporte revisará tu ticket y te contactará a la brevedad."
+
+#: modules/chatbot/tools.py:989
+msgid "The username must be at least 3 characters long"
+msgstr "El username debe tener al menos 3 caracteres"
+
+#: modules/chatbot/tools.py:1570
+msgid "There are no Power BI reports available."
+msgstr "No hay reportes de Power BI disponibles en el sistema."
+
+#: templates/kpis/index.html:131
+msgid "There are no Power BI reports configured."
+msgstr "No hay reportes de Power BI configurados en el sistema."
+
+#: modules/chatbot/tools.py:1582
+msgid "There are no active reports at the moment."
+msgstr "No hay reportes activos disponibles en este momento."
+
+#: templates/auth/users.html:107
+msgid "There are no active users."
+msgstr "No hay usuarios activos."
+
+#: templates/announcements/index.html:87
+msgid "There are no announcements at the moment."
+msgstr "No hay anuncios disponibles en este momento."
+
+#: templates/cobranzas/index.html:191
+msgid "There are no customers"
+msgstr "No hay clientes registrados"
+
+#: templates/documents/index.html:86
+msgid "There are no documents in this category."
+msgstr "No hay documentos disponibles en esta categoría."
+
+#: templates/employees/index.html:87
+msgid "There are no employees in the system."
+msgstr "No hay empleados registrados en el sistema."
+
+#: templates/cobranzas/detalle_cliente.html:309
+msgid "There are no follow-ups for this customer"
+msgstr "No hay seguimientos registrados para este cliente"
+
+#: templates/auth/users.html:183
+msgid "There are no inactive users."
+msgstr "No hay usuarios inactivos."
+
+#: templates/cobranzas/detalle_cliente.html:233
+msgid "There are no invoices for this customer"
+msgstr "No hay facturas registradas para este cliente"
+
+#: modules/chatbot/tools.py:1458
+msgid "There are no outstanding balances"
+msgstr "No hay saldos pendientes"
+
+#: modules/chatbot/tools.py:1576
+#, python-format
+msgid "There are no reports in the \"%(categoria)s\" category."
+msgstr "No hay reportes en la categoría \"%(categoria)s\"."
+
+#: modules/cobranzas/routes.py:101
+msgid "There are no results for this customer"
+msgstr "No hay resultados para este cliente"
+
+#: modules/cobranzas/routes.py:172
+msgid "There are no results to compare"
+msgstr "No hay resultados para comparar"
+
+#: templates/tickets/index.html:142
+msgid "There are no tickets in the system."
+msgstr "No hay tickets en el sistema."
+
+#: templates/vacations/index.html:134
+msgid "There are no vacation requests."
+msgstr "No hay solicitudes de vacaciones."
+
+#: modules/chatbot/routes.py:386 modules/chatbot/routes.py:456
+msgid "There is no active session"
+msgstr "No hay sesión activa"
+
+#: i18n.py:94
+msgid "There is no active session, or the summary could not be retrieved."
+msgstr "No hay sesión activa o no se pudo obtener el resumen."
+
+#: modules/chatbot/tools.py:1780
+msgid ""
+"This report has no configured filters. You can try using generic filters "
+"based on the fields in the report."
+msgstr ""
+"Este reporte no tiene filtros configurados. Puedes intentar usar filtros "
+"genéricos basándote en los campos que veas en el reporte."
+
+#: modules/auth/routes.py:157
+msgid "This username is already taken"
+msgstr "El nombre de usuario ya está en uso"
+
+#: templates/tickets/detail.html:3 templates/tickets/detail.html:21
+msgid "Ticket #"
+msgstr "Ticket #"
+
+#: templates/tickets/detail.html:68
+msgid "Ticket Information"
+msgstr "Información del Ticket"
+
+#: templates/tickets/index.html:3
+msgid "Ticket System - Intranet Portal"
+msgstr "Sistema de Tickets - Portal de Intranet"
+
+#: modules/tickets/routes.py:35
+msgid "Ticket created successfully"
+msgstr "Ticket creado exitosamente"
+
+#: modules/tickets/routes.py:47 modules/tickets/routes.py:66
+msgid "Ticket not found"
+msgstr "Ticket no encontrado"
+
+#: modules/tickets/routes.py:93
+msgid "Ticket status updated"
+msgstr "Estado del ticket actualizado"
+
+#: templates/documents/index.html:50 templates/tickets/create.html:25
+#: templates/tickets/index.html:29 templates/tickets/index.html:92
+msgid "Title"
+msgstr "Título"
+
+#: app.py:167
+msgid "Too many requests. Try again in a few minutes."
+msgstr "Demasiadas peticiones. Intenta de nuevo en unos minutos."
+
+#: app.py
+msgid "Your session expired. Reload the page and try again."
+msgstr "Tu sesión expiró. Recarga la página e inténtalo de nuevo."
+
+#: modules/chatbot/tools.py:164
+#, python-format
+msgid "Tool \"%(tool_name)s\" not found"
+msgstr "Herramienta \"%(tool_name)s\" no encontrada"
+
+#: i18n.py:136
+msgid "Top Factors"
+msgstr "Factores Principales"
+
+#: templates/cobranzas/detalle_cliente.html:129
+msgid "Total Invoices"
+msgstr "Facturas Totales"
+
+#: templates/cobranzas/index.html:100
+msgid "Total Receivables"
+msgstr "Cartera Total"
+
+#: templates/auth/users.html:102
+msgid "Total active users:"
+msgstr "Total de usuarios activos:"
+
+#: templates/auth/users.html:178
+msgid "Total inactive users:"
+msgstr "Total de usuarios inactivos:"
+
+#: i18n.py:87
+msgid "Total messages:"
+msgstr "Total de mensajes:"
+
+#: i18n.py:144
+msgid "Transformation"
+msgstr "Transformation (Transformación)"
+
+#: i18n.py:145
+msgid "Transforming variables"
+msgstr "Transformación de variables"
+
+#: templates/login.html:80
+msgid "Trouble signing in? Contact IT Support"
+msgstr "¿Problemas para acceder? Contacta a Soporte TI"
+
+#: templates/kpis/view.html:126
+msgid "Try reloading the page (F5)"
+msgstr "Intenta recargar la página (F5)"
+
+#: templates/announcements/create.html:43 templates/documents/index.html:52
+#: templates/vacations/index.html:31 templates/vacations/index.html:88
+msgid "Type"
+msgstr "Tipo"
+
+#: templates/kpis/create.html:89
+msgid "URL extracted:"
+msgstr "URL extraída correctamente:"
+
+#: templates/tickets/detail.html:100 templates/tickets/index.html:129
+msgid "Unassigned"
+msgstr "Sin asignar"
+
+#: i18n.py:82
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: modules/auth/routes.py:324 modules/auth/routes.py:463
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+#: templates/tickets/detail.html:131
+msgid "Update"
+msgstr "Actualizar"
+
+#: templates/kpis/edit.html:68
+msgid "Update Power BI Code"
+msgstr "Actualizar Código de Power BI"
+
+#: templates/kpis/edit.html:122
+msgid "Update Report"
+msgstr "Actualizar Reporte"
+
+#: templates/tickets/detail.html:122
+msgid "Update Status"
+msgstr "Actualizar Estado"
+
+#: templates/documents/index.html:13 templates/documents/upload.html:19
+#: templates/documents/upload.html:66
+msgid "Upload Document"
+msgstr "Subir Documento"
+
+#: templates/documents/upload.html:3
+msgid "Upload Document - Intranet Portal"
+msgstr "Subir Documento - Portal de Intranet"
+
+#: templates/documents/index.html:54
+msgid "Uploaded by"
+msgstr "Subido por"
+
+#: i18n.py:31
+msgid "Urgent"
+msgstr "Urgente"
+
+#: templates/base.html:92
+msgid "User"
+msgstr "Usuario"
+
+#: templates/auth/users.html:9
+msgid "User Management"
+msgstr "Gestión de Usuarios"
+
+#: templates/auth/users.html:3
+msgid "User Management - Intranet Portal"
+msgstr "Gestión de Usuarios - Portal de Intranet"
+
+#: templates/auth/users.html:44 templates/auth/users.html:124
+msgid "User Name"
+msgstr "Username"
+
+#: modules/auth/routes.py:273
+msgid "User activated successfully"
+msgstr "Usuario activado exitosamente"
+
+#: modules/auth/routes.py:168
+#, python-format
+msgid "User and employee created successfully for %(username)s"
+msgstr "Usuario y empleado creados exitosamente para %(username)s"
+
+#: modules/auth/routes.py:232
+msgid "User and employee updated successfully"
+msgstr "Usuario y empleado actualizados exitosamente"
+
+#: modules/auth/routes.py:256
+msgid "User deactivated successfully"
+msgstr "Usuario desactivado exitosamente"
+
+#: i18n.py:88
+msgid "User messages:"
+msgstr "Mensajes del usuario:"
+
+#: modules/auth/routes.py:187 modules/chatbot/routes.py:59
+msgid "User not found"
+msgstr "Usuario no encontrado"
+
+#: templates/login.html:23
+msgid "Username"
+msgstr "Usuario"
+
+#: templates/auth/user_edit.html:26
+msgid "Username:"
+msgstr "Usuario:"
+
+#: templates/base.html:81
+msgid "Users"
+msgstr "Usuarios"
+
+#: i18n.py:16 templates/base.html:48
+msgid "Vacation"
+msgstr "Vacaciones"
+
+#: templates/vacations/request.html:33
+msgid "Vacation End Date"
+msgstr "Fecha de Fin"
+
+#: templates/vacations/index.html:9
+msgid "Vacation Management"
+msgstr "Gestión de Vacaciones"
+
+#: templates/vacations/index.html:3
+msgid "Vacation Management - Intranet Portal"
+msgstr "Gestión de Vacaciones - Portal de Intranet"
+
+#: templates/vacations/request.html:26
+msgid "Vacation Start Date"
+msgstr "Fecha de Inicio"
+
+#: modules/vacations/routes.py:56
+msgid "Vacation request created successfully"
+msgstr "Solicitud de vacaciones creada exitosamente"
+
+#: templates/tickets/index.html:66 templates/tickets/index.html:133
+msgid "View"
+msgstr "Ver"
+
+#: templates/cobranzas/index.html:184
+msgid "View Details"
+msgstr "Ver Detalle"
+
+#: i18n.py:137
+msgid "View KDD Process"
+msgstr "Ver Proceso KDD"
+
+#: templates/kpis/index.html:97
+msgid "View Report"
+msgstr "Ver Reporte"
+
+#: templates/dashboard.html:121
+msgid "View all announcements"
+msgstr "Ver todos los anuncios"
+
+#: templates/dashboard.html:156
+msgid "View all requests"
+msgstr "Ver todas"
+
+#: templates/dashboard.html:187
+msgid "View all tickets"
+msgstr "Ver todos"
+
+#: templates/kpis/index.html:33
+msgid "View and analyze key performance indicators"
+msgstr "Visualiza y analiza los indicadores clave de desempeño"
+
+#: templates/dashboard.html:86
+msgid "View announcements"
+msgstr "Ver anuncios"
+
+#: templates/employees/index.html:73
+msgid "View details"
+msgstr "Ver detalles"
+
+#: templates/dashboard.html:29
+msgid "View directory"
+msgstr "Ver directorio"
+
+#: templates/dashboard.html:48
+msgid "View documents"
+msgstr "Ver documentos"
+
+#: i18n.py:75
+msgid "View my vacation requests"
+msgstr "Ver mis vacaciones"
+
+#: i18n.py:65
+msgid "View session summary"
+msgstr "Ver resumen de sesión"
+
+#: templates/dashboard.html:67
+msgid "View tickets"
+msgstr "Ver tickets"
+
+#: i18n.py:64
+msgid "Virtual Assistant"
+msgstr "Asistente Virtual"
+
+#: i18n.py:52
+msgid "Visit"
+msgstr "Visita"
+
+#: modules/auth/routes.py:90 modules/auth/routes.py:403
+#: modules/auth/routes.py:547
+#, python-format
+msgid "Welcome, %(name)s!"
+msgstr "¡Bienvenido, %(name)s!"
+
+#: i18n.py:74
+msgid "What vacation requests do I have pending?"
+msgstr "¿Cuáles son mis vacaciones pendientes?"
+
+#: i18n.py:53
+msgid "WhatsApp"
+msgstr "Whatsapp"
+
+#: templates/announcements/create.html:35
+msgid "Write the announcement content..."
+msgstr "Escribe el contenido del anuncio..."
+
+#: templates/tickets/detail.html:55
+msgid "Write your comment..."
+msgstr "Escribe tu comentario..."
+
+#: i18n.py:70
+msgid "Write your message..."
+msgstr "Escribe tu mensaje..."
+
+#: templates/auth/users.html:92
+msgid "You"
+msgstr "Tú"
+
+#: modules/auth/routes.py:250
+msgid "You cannot deactivate your own account"
+msgstr "No puedes desactivar tu propio usuario"
+
+#: modules/chatbot/tools.py:569 modules/vacations/routes.py:37
+msgid "You do not have a linked employee profile"
+msgstr "No tienes un perfil de empleado asociado"
+
+#: modules/chatbot/tools.py:599
+msgid ""
+"You do not have a linked employee profile. Contact HR to create your "
+"profile."
+msgstr ""
+"No tienes un perfil de empleado asociado. Contacta a RRHH para crear tu "
+"perfil."
+
+#: modules/cobranzas/routes.py:21 modules/cobranzas/routes.py:41
+#: modules/cobranzas/routes.py:73
+msgid "You do not have permission to access this module"
+msgstr "No tienes permisos para acceder a este módulo"
+
+#: modules/auth/routes.py:55 modules/auth/routes.py:113
+msgid "You do not have permission to access this page"
+msgstr "No tienes permisos para acceder a esta página"
+
+#: modules/auth/routes.py:267
+msgid "You do not have permission to activate users"
+msgstr "No tienes permisos para activar usuarios"
+
+#: modules/vacations/routes.py:66
+msgid "You do not have permission to approve requests"
+msgstr "No tienes permisos para aprobar solicitudes"
+
+#: modules/chatbot/tools.py:728
+msgid ""
+"You do not have permission to approve vacation requests. This action is "
+"restricted to HR and administrators."
+msgstr ""
+"No tienes permisos para aprobar vacaciones. Esta acción está reservada "
+"para RRHH y Administradores."
+
+#: modules/chatbot/tools.py:901
+msgid ""
+"You do not have permission to assign tickets. This action is restricted "
+"to Support and administrators."
+msgstr ""
+"No tienes permisos para asignar tickets. Esta acción está reservada para "
+"Soporte y Administradores."
+
+#: modules/tickets/routes.py:71
+msgid "You do not have permission to comment on this ticket"
+msgstr "No tienes permisos para comentar en este ticket"
+
+#: modules/announcements/routes.py:26
+msgid "You do not have permission to create announcements"
+msgstr "No tienes permisos para crear anuncios"
+
+#: modules/kpis/routes.py:39
+msgid "You do not have permission to create reports"
+msgstr "No tienes permisos para crear reportes"
+
+#: modules/auth/routes.py:125
+msgid "You do not have permission to create users"
+msgstr "No tienes permisos para crear usuarios"
+
+#: modules/auth/routes.py:245
+msgid "You do not have permission to deactivate users"
+msgstr "No tienes permisos para desactivar usuarios"
+
+#: modules/kpis/routes.py:101
+msgid "You do not have permission to delete reports"
+msgstr "No tienes permisos para eliminar reportes"
+
+#: modules/kpis/routes.py:70
+msgid "You do not have permission to edit reports"
+msgstr "No tienes permisos para editar reportes"
+
+#: modules/auth/routes.py:182
+msgid "You do not have permission to edit users"
+msgstr "No tienes permisos para editar usuarios"
+
+#: modules/chatbot/tools.py:708
+msgid "You do not have permission to perform this action"
+msgstr "No tienes permisos para esta acción"
+
+#: modules/vacations/routes.py:79
+msgid "You do not have permission to reject requests"
+msgstr "No tienes permisos para rechazar solicitudes"
+
+#: modules/chatbot/tools.py:776
+msgid ""
+"You do not have permission to reject vacation requests. This action is "
+"restricted to HR and administrators."
+msgstr ""
+"No tienes permisos para rechazar vacaciones. Esta acción está reservada "
+"para RRHH y Administradores."
+
+#: modules/tickets/routes.py:86
+msgid "You do not have permission to update tickets"
+msgstr "No tienes permisos para actualizar tickets"
+
+#: modules/chatbot/tools.py:847
+msgid ""
+"You do not have permission to update tickets. This action is restricted "
+"to Support and administrators."
+msgstr ""
+"No tienes permisos para actualizar tickets. Esta acción está reservada "
+"para Soporte y Administradores."
+
+#: modules/chatbot/tools.py:68
+msgid "You do not have permission to use this action."
+msgstr "No tienes permisos para usar esta acción."
+
+#: modules/chatbot/tools.py:827
+msgid "You do not have permission to view all tickets"
+msgstr "No tienes permisos para ver todos los tickets"
+
+#: modules/tickets/routes.py:52
+msgid "You do not have permission to view this ticket"
+msgstr "No tienes permisos para ver este ticket"
+
+#: app.py:168
+msgid "You have exceeded the request limit. Try again in a few minutes."
+msgstr "Has excedido el límite de peticiones. Intenta de nuevo en unos minutos."
+
+#: templates/dashboard.html:184
+msgid "You have no open tickets"
+msgstr "No tienes tickets abiertos"
+
+#: templates/tickets/index.html:75
+msgid "You have no tickets."
+msgstr "No tienes tickets registrados."
+
+#: templates/dashboard.html:153
+msgid "You have no vacation requests"
+msgstr "No tienes solicitudes de vacaciones"
+
+#: templates/vacations/index.html:68
+msgid "You have no vacation requests on record."
+msgstr "No tienes solicitudes de vacaciones registradas."
+
+#: modules/auth/routes.py:105
+msgid "You have signed out successfully"
+msgstr "Has cerrado sesión exitosamente"
+
+#: modules/auth/routes.py:40 modules/auth/routes.py:50
+msgid "You must sign in to access this page"
+msgstr "Debes iniciar sesión para acceder a esta página"
+
+#: templates/vacations/request.html:63
+msgid ""
+"Your request will be sent to HR for approval. You will be notified when "
+"it has been processed."
+msgstr ""
+"Tu solicitud será enviada para su aprobación al departamento de RRHH. "
+"Recibirás una notificación cuando sea procesada."
+
+#: i18n.py:129 templates/cobranzas/detalle_cliente.html:108
+#: templates/cobranzas/detalle_cliente.html:216
+#: templates/cobranzas/detalle_cliente.html:220
+msgid "days"
+msgstr "días"
+
+#: templates/kpis/create.html:97 templates/kpis/create.html:156
+#: templates/kpis/edit.html:84
+msgid "https://app.powerbi.com/view?r=..."
+msgstr "https://app.powerbi.com/view?r=..."
+
+#: templates/cobranzas/ml_results_tab.html:52
+msgid "models available"
+msgstr "modelos disponibles"
+
+#: templates/cobranzas/index.html:126 templates/cobranzas/index.html:141
+msgid "of total receivables"
+msgstr "del total de cartera"
+
+#: i18n.py:153
+msgid "seconds"
+msgstr "segundos"
+
+#: templates/announcements/index.html:75
+msgid "views"
+msgstr "vistas"
+
+#: i18n.py:92
+#, python-brace-format
+msgid "{count} times ({successful} successful)"
+msgstr "{count} veces ({successful} exitosas)"
+
+#: templates/cobranzas/detalle_cliente.html:79
+msgid "| RFC:"
+msgstr "| RFC:"
+
+#: modules/chatbot/tools.py:633
+#, python-format
+msgid ""
+"✅ %(value)s request created successfully for %(dias)s days (%(value3)s to"
+" %(value4)s). Status: Pending approval."
+msgstr ""
+"✅ Solicitud de %(value)s creada exitosamente para %(dias)s días (del "
+"%(value3)s al %(value4)s). Estado: Pendiente de aprobación."
+
+#: modules/chatbot/tools.py:1098
+#, python-format
+msgid ""
+"✅ Announcement \"%(value)s\" created successfully with type %(value2)s "
+"and priority %(prioridad)s."
+msgstr ""
+"✅ Anuncio \"%(value)s\" creado exitosamente con tipo %(value2)s y "
+"prioridad %(prioridad)s."
+
+#: i18n.py:97
+msgid "✅ History cleared successfully. Starting a new conversation."
+msgstr "✅ Historial limpiado exitosamente. Comenzando conversación nueva."
+
+#: modules/chatbot/tools.py:689
+#, python-format
+msgid ""
+"✅ Ticket #%(ticket_id)s created successfully. Status: Open. A support "
+"team member will handle it shortly."
+msgstr ""
+"✅ Ticket #%(ticket_id)s creado exitosamente. Estado: Abierto. Un miembro "
+"del equipo de soporte lo atenderá pronto."
+
+#: modules/chatbot/tools.py:942
+#, python-format
+msgid "✅ Ticket #%(value)s assigned successfully to %(name)s."
+msgstr "✅ Ticket #%(value)s asignado exitosamente a %(name)s."
+
+#: modules/chatbot/tools.py:881
+#, python-format
+msgid "✅ Ticket #%(value)s updated successfully."
+msgstr "✅ Ticket #%(value)s actualizado exitosamente."
+
+#: modules/chatbot/tools.py:1025
+#, python-format
+msgid "✅ User \"%(value)s\" created successfully with role %(value2)s."
+msgstr "✅ Usuario \"%(value)s\" creado exitosamente con rol %(value2)s."
+
+#: modules/chatbot/tools.py:755
+#, python-format
+msgid "✅ Vacation request #%(value)s approved successfully."
+msgstr "✅ Solicitud de vacaciones #%(value)s aprobada exitosamente."
+
+#: modules/chatbot/tools.py:810
+#, python-format
+msgid "✅ Vacation request #%(value)s rejected."
+msgstr "✅ Solicitud de vacaciones #%(value)s rechazada."
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Request vacation from %(start)s to %(end)s"
+msgstr "Solicitar vacaciones del %(start)s al %(end)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Create support ticket: %(title)s"
+msgstr "Crear ticket de soporte: %(title)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Approve vacation request #%(id)s"
+msgstr "Aprobar solicitud de vacaciones #%(id)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Reject vacation request #%(id)s"
+msgstr "Rechazar solicitud de vacaciones #%(id)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Set ticket #%(id)s status to %(status)s"
+msgstr "Cambiar el estado del ticket #%(id)s a %(status)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Assign ticket #%(id)s to user #%(user_id)s"
+msgstr "Asignar el ticket #%(id)s al usuario #%(user_id)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Create user %(username)s with role %(role)s"
+msgstr "Crear al usuario %(username)s con el rol %(role)s"
+
+#: modules/chatbot/actions.py
+#, python-format
+msgid "Create announcement: %(title)s"
+msgstr "Crear anuncio: %(title)s"
+
+#: modules/chatbot/routes.py
+msgid "Action not found"
+msgstr "No se encontró la acción"
+
+#: i18n.py
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: modules/chatbot/routes.py i18n.py
+msgid "This action was already handled."
+msgstr "Esta acción ya fue atendida."
+
+#: modules/chatbot/routes.py i18n.py
+msgid "This action expired. Ask again."
+msgstr "Esta acción venció. Vuelve a pedirla."
+
+#: modules/chatbot/routes.py
+#, python-format
+msgid "Cancelled: %(summary)s"
+msgstr "Cancelado: %(summary)s"
+
+#: modules/chatbot/routes.py
+#, python-format
+msgid "Done: %(summary)s"
+msgstr "Listo: %(summary)s"
+
+#: modules/chatbot/routes.py
+#, python-format
+msgid "Could not complete: %(summary)s. %(error)s"
+msgstr "No se pudo completar: %(summary)s. %(error)s"
+
+
+#: modules/chatbot/actions.py:57 modules/chatbot/actions.py:58
+msgid "Vacation Request ID"
+msgstr "ID de solicitud de vacaciones"
+
+#: modules/chatbot/actions.py:59 modules/chatbot/actions.py:60
+msgid "Ticket ID"
+msgstr "ID del ticket"
+
+#: modules/chatbot/actions.py:60
+msgid "Assignee User ID"
+msgstr "ID del usuario asignado"
+
+#: modules/chatbot/tools.py:560 modules/vacations/routes.py:60
+msgid "Choose a date range with at least one business day."
+msgstr "Elige un rango de fechas con al menos un día hábil."
+
+#: modules/chatbot/tools.py:698 modules/vacations/routes.py:80
+msgid "Could not approve the request. You can only decide pending requests from other people."
+msgstr "No se pudo aprobar la solicitud. Solo puedes decidir sobre solicitudes pendientes de otras personas."
+
+#: modules/chatbot/tools.py:753 modules/vacations/routes.py:96
+msgid "Could not reject the request. You can only decide pending requests from other people."
+msgstr "No se pudo rechazar la solicitud. Solo puedes decidir sobre solicitudes pendientes de otras personas."
+
+#: modules/chatbot/tools.py:964
+msgid "Set the password in the web user edit form (Users → Edit)."
+msgstr "Establece la contraseña en el formulario web de edición de usuarios (Usuarios → Editar)."
+
+#: modules/vacations/routes.py:51
+msgid "Enter valid start and end dates."
+msgstr "Ingresa fechas de inicio y término válidas."

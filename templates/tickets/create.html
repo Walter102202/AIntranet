@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Crear Ticket - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Create Ticket - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="row">
         <div class="col-12 mb-3">
             <a href="{{ url_for('tickets.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Volver
+                <i class="bi bi-arrow-left"></i> {{ _('Back') }}
             </a>
         </div>
     </div>
@@ -16,66 +16,66 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-ticket-perforated"></i> Crear Nuevo Ticket de Soporte</h5>
+                    <h5 class="mb-0"><i class="bi bi-ticket-perforated"></i> {{ _('Create New Support Ticket') }}</h5>
                 </div>
                 <div class="card-body">
                     <form method="POST" class="needs-validation" novalidate>
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="mb-3">
-                            <label for="titulo" class="form-label">Título</label>
+                            <label for="titulo" class="form-label">{{ _('Title') }}</label>
                             <input type="text" class="form-control" id="titulo" name="titulo"
-                                   placeholder="Resumen del problema" required>
+                                   placeholder="{{ _('Issue summary') }}" required>
                             <div class="invalid-feedback">
-                                Por favor ingresa un título
+                                {{ _('Please enter a title') }}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="descripcion" class="form-label">Descripción del Problema</label>
+                            <label for="descripcion" class="form-label">{{ _('Issue Description') }}</label>
                             <textarea class="form-control" id="descripcion" name="descripcion" rows="6" required
-                                      placeholder="Describe el problema en detalle..."></textarea>
+                                      placeholder="{{ _('Describe the issue in detail...') }}"></textarea>
                             <div class="invalid-feedback">
-                                Por favor describe el problema
+                                {{ _('Please describe the issue') }}
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label for="categoria" class="form-label">Categoría</label>
+                                <label for="categoria" class="form-label">{{ _('Category') }}</label>
                                 <select class="form-select" id="categoria" name="categoria" required>
-                                    <option value="">Selecciona una categoría...</option>
-                                    <option value="ti">Tecnología (TI)</option>
-                                    <option value="rrhh">Recursos Humanos</option>
-                                    <option value="mantenimiento">Mantenimiento</option>
-                                    <option value="administrativo">Administrativo</option>
-                                    <option value="otro">Otro</option>
+                                    <option value="">{{ _('Select a category...') }}</option>
+                                    <option value="ti">{{ 'ti'|label }}</option>
+                                    <option value="rrhh">{{ _('Human Resources') }}</option>
+                                    <option value="mantenimiento">{{ 'mantenimiento'|label }}</option>
+                                    <option value="administrativo">{{ 'administrativo'|label }}</option>
+                                    <option value="otro">{{ 'otro'|label }}</option>
                                 </select>
                                 <div class="invalid-feedback">
-                                    Por favor selecciona una categoría
+                                    {{ _('Please select a category') }}
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="prioridad" class="form-label">Prioridad</label>
+                                <label for="prioridad" class="form-label">{{ _('Priority') }}</label>
                                 <select class="form-select" id="prioridad" name="prioridad" required>
-                                    <option value="baja">Baja</option>
-                                    <option value="media" selected>Media</option>
-                                    <option value="alta">Alta</option>
-                                    <option value="urgente">Urgente</option>
+                                    <option value="baja">{{ 'baja'|label }}</option>
+                                    <option value="media" selected>{{ 'media'|label }}</option>
+                                    <option value="alta">{{ 'alta'|label }}</option>
+                                    <option value="urgente">{{ 'urgente'|label }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle"></i>
-                            <strong>Nota:</strong> El equipo de soporte revisará tu ticket y te contactará a la brevedad.
+                            <strong>{{ _('Note:') }}</strong> {{ _('The support team will review your ticket and contact you shortly.') }}
                         </div>
 
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="bi bi-send"></i> Enviar Ticket
+                                <i class="bi bi-send"></i> {{ _('Submit Ticket') }}
                             </button>
                             <a href="{{ url_for('tickets.index') }}" class="btn btn-outline-secondary">
-                                Cancelar
+                                {{ _('Cancel') }}
                             </a>
                         </div>
                     </form>

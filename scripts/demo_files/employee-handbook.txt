@@ -1,0 +1,9 @@
+Employee Handbook (demo document)
+
+Welcome to the company. This handbook covers:
+- Your first week: accounts, equipment and onboarding sessions.
+- Time off: how to request vacation and leave in the intranet.
+- Support: open a ticket for IT, maintenance or administrative help.
+- Announcements: company news is published on the intranet dashboard.
+
+This file is sample content for the AIntranet local demo.

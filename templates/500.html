@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Error del servidor - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Server Error - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -8,13 +8,12 @@
         <div class="col-md-6 text-center">
             <div class="error-page">
                 <h1 class="display-1 text-danger">500</h1>
-                <h2 class="mb-4">Error del servidor</h2>
+                <h2 class="mb-4">{{ _('Server Error') }}</h2>
                 <p class="text-muted mb-4">
-                    Ocurrió un error interno en el servidor. Por favor, intenta nuevamente más tarde.
-                    Si el problema persiste, contacta al equipo de soporte.
+                    {{ _('An internal server error occurred. Please try again later. If the problem persists, contact the support team.') }}
                 </p>
                 <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-house-door"></i> Volver al Inicio
+                    <i class="bi bi-house-door"></i> {{ _('Back to Home') }}
                 </a>
             </div>
         </div>

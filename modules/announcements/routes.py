@@ -1,4 +1,5 @@
 from flask import render_template, request, redirect, url_for, flash, session
+from flask_babel import gettext as _
 from modules.announcements import announcements_bp
 from modules.auth.routes import login_required
 from models import Announcement
@@ -22,7 +23,7 @@ def all_announcements():
 def create():
     """Crear nuevo anuncio"""
     if session.get('rol') not in ['admin']:
-        flash('No tienes permisos para crear anuncios', 'danger')
+        flash(_('You do not have permission to create announcements'), 'danger')
         return redirect(url_for('announcements.index'))
 
     if request.method == 'POST':
@@ -33,7 +34,7 @@ def create():
         fecha_expiracion = request.form.get('fecha_expiracion') or None
 
         Announcement.create(titulo, contenido, tipo, prioridad, session['user_id'], fecha_expiracion)
-        flash('Anuncio creado exitosamente', 'success')
+        flash(_('Announcement created successfully'), 'success')
         return redirect(url_for('announcements.index'))
 
     return render_template('announcements/create.html')
@@ -44,5 +45,5 @@ def view(announcement_id):
     """Ver detalle de un anuncio"""
     Announcement.increment_views(announcement_id)
     # Aquí podrías implementar una vista detallada
-    flash('Vista de anuncio en desarrollo', 'info')
+    flash(_('The announcement view is under development'), 'info')
     return redirect(url_for('announcements.index'))

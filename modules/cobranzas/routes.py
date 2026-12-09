@@ -2,6 +2,7 @@
 Rutas para el módulo de Cobranzas
 """
 from flask import render_template, jsonify, request, session
+from flask_babel import gettext as _
 from modules.cobranzas import cobranzas_bp
 from modules.auth.routes import login_required
 from models import (Cliente, Factura, Pago, CobranzaSeguimiento, Cobranza,
@@ -17,7 +18,7 @@ def index():
     # Solo admin, rrhh y soporte pueden acceder
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
         return render_template('error.html',
-                             error='No tienes permisos para acceder a este módulo'), 403
+                             error=_('You do not have permission to access this module')), 403
 
     # Obtener métricas del dashboard
     dashboard = Cobranza.get_dashboard_cobranzas()
@@ -27,7 +28,8 @@ def index():
 
     return render_template('cobranzas/index.html',
                          dashboard=dashboard,
-                         clientes=clientes)
+                         clientes=clientes,
+                         modelos=MLModelo.get_all_activos())
 
 
 @cobranzas_bp.route('/cliente/<codigo>')
@@ -36,13 +38,13 @@ def detalle_cliente(codigo):
     """Detalle de cobranza de un cliente"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
         return render_template('error.html',
-                             error='No tienes permisos para acceder a este módulo'), 403
+                             error=_('You do not have permission to access this module')), 403
 
     # Obtener información del cliente
     cliente = Cliente.get_by_codigo(codigo)
     if not cliente:
         return render_template('error.html',
-                             error='Cliente no encontrado'), 404
+                             error=_('Customer not found')), 404
 
     cliente_id = cliente['id']
 
@@ -68,7 +70,7 @@ def ml_results():
     """Página de resultados de Machine Learning"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
         return render_template('error.html',
-                             error='No tienes permisos para acceder a este módulo'), 403
+                             error=_('You do not have permission to access this module')), 403
 
     # Obtener modelos activos
     modelos = MLModelo.get_all_activos()
@@ -90,13 +92,13 @@ def ml_results():
 def api_ml_results_cliente(codigo):
     """API: Obtiene resultados ML de un cliente"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
-        return jsonify({'error': 'Sin permisos'}), 403
+        return jsonify({'error': _('Permission denied')}), 403
 
     # Obtener resultados del cliente
     resultados = MLResultadoCliente.get_by_cliente(codigo)
 
     if not resultados:
-        return jsonify({'error': 'No hay resultados para este cliente'}), 404
+        return jsonify({'error': _('There are no results for this customer')}), 404
 
     # Convertir resultados a formato JSON serializable
     resultados_json = []
@@ -126,12 +128,12 @@ def api_ml_results_cliente(codigo):
 def api_ml_ejecucion_detalle(ejecucion_id):
     """API: Obtiene detalles de una ejecución ML"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
-        return jsonify({'error': 'Sin permisos'}), 403
+        return jsonify({'error': _('Permission denied')}), 403
 
     # Obtener ejecución
     ejecucion = MLEjecucion.get_by_id(ejecucion_id)
     if not ejecucion:
-        return jsonify({'error': 'Ejecución no encontrada'}), 404
+        return jsonify({'error': _('Run not found')}), 404
 
     # Obtener proceso KDD
     proceso_kdd = MLKDDProceso.get_by_ejecucion(ejecucion_id)
@@ -155,19 +157,19 @@ def api_ml_ejecucion_detalle(ejecucion_id):
 def api_ml_comparar_modelos():
     """API: Compara resultados de múltiples modelos"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
-        return jsonify({'error': 'Sin permisos'}), 403
+        return jsonify({'error': _('Permission denied')}), 403
 
     data = request.get_json()
     cliente_codigo = data.get('cliente_codigo')
 
     if not cliente_codigo:
-        return jsonify({'error': 'Cliente no especificado'}), 400
+        return jsonify({'error': _('No customer specified')}), 400
 
     # Obtener todos los resultados del cliente
     resultados = MLResultadoCliente.get_by_cliente(cliente_codigo)
 
     if not resultados:
-        return jsonify({'error': 'No hay resultados para comparar'}), 404
+        return jsonify({'error': _('There are no results to compare')}), 404
 
     # Agrupar por modelo
     comparacion = {}
@@ -194,12 +196,12 @@ def api_ml_comparar_modelos():
 def api_ml_kdd_proceso(ejecucion_id):
     """API: Obtiene el proceso KDD de una ejecución"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
-        return jsonify({'error': 'Sin permisos'}), 403
+        return jsonify({'error': _('Permission denied')}), 403
 
     proceso = MLKDDProceso.get_by_ejecucion(ejecucion_id)
 
     if not proceso:
-        return jsonify({'error': 'Proceso KDD no encontrado'}), 404
+        return jsonify({'error': _('KDD process not found')}), 404
 
     # Convertir a formato JSON
     proceso_json = []
@@ -223,7 +225,7 @@ def api_ml_kdd_proceso(ejecucion_id):
 def api_buscar_clientes():
     """API: Busca clientes por nombre o código"""
     if session.get('rol') not in ['admin', 'rrhh', 'soporte']:
-        return jsonify({'error': 'Sin permisos'}), 403
+        return jsonify({'error': _('Permission denied')}), 403
 
     query = request.args.get('q', '')
     clientes = Cliente.search(query) if query else Cliente.get_all()

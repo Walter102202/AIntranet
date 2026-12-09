@@ -1,0 +1,8 @@
+Expense Reimbursement Procedure (demo document)
+
+1. Keep the receipt for every business expense.
+2. Submit the expense form within 30 days of the purchase.
+3. Your manager approves the request; Administration pays it in the next payroll.
+4. Expenses over 500 USD need written approval before the purchase.
+
+This file is sample content for the AIntranet local demo.

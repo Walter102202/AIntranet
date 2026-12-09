@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Ticket #{{ ticket.id }} - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Ticket #') }}{{ ticket.id }} {{ _('- Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="row">
         <div class="col-12 mb-3">
             <a href="{{ url_for('tickets.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Volver
+                <i class="bi bi-arrow-left"></i> {{ _('Back') }}
             </a>
         </div>
     </div>
@@ -18,7 +18,7 @@
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0">
                         <i class="bi bi-ticket-perforated"></i>
-                        Ticket #{{ ticket.id }}: {{ ticket.titulo }}
+                        {{ _('Ticket #') }}{{ ticket.id }}: {{ ticket.titulo }}
                     </h5>
                 </div>
                 <div class="card-body">
@@ -28,7 +28,7 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h6 class="mb-0"><i class="bi bi-chat-dots"></i> Comentarios</h6>
+                    <h6 class="mb-0"><i class="bi bi-chat-dots"></i> {{ _('Comments') }}</h6>
                 </div>
                 <div class="card-body">
                     {% if comments %}
@@ -42,7 +42,7 @@
                         </div>
                         {% endfor %}
                     {% else %}
-                        <p class="text-muted mb-0">No hay comentarios aún.</p>
+                        <p class="text-muted mb-0">{{ _('No comments yet.') }}</p>
                     {% endif %}
 
                     <hr>
@@ -50,12 +50,12 @@
                     <form method="POST" action="{{ url_for('tickets.add_comment', ticket_id=ticket.id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="mb-3">
-                            <label for="comentario" class="form-label">Agregar Comentario</label>
+                            <label for="comentario" class="form-label">{{ _('Add Comment') }}</label>
                             <textarea class="form-control" id="comentario" name="comentario" rows="3"
-                                      placeholder="Escribe tu comentario..." required></textarea>
+                                      placeholder="{{ _('Write your comment...') }}" required></textarea>
                         </div>
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-send"></i> Enviar Comentario
+                            <i class="bi bi-send"></i> {{ _('Submit Comment') }}
                         </button>
                     </form>
                 </div>
@@ -65,46 +65,46 @@
         <div class="col-md-4">
             <div class="card mb-3">
                 <div class="card-header bg-secondary text-white">
-                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Información del Ticket</h6>
+                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> {{ _('Ticket Information') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-2">
-                        <strong>Estado:</strong>
+                        <strong>{{ _('Status:') }}</strong>
                         <span class="badge
                             {% if ticket.estado == 'resuelto' %}bg-success
                             {% elif ticket.estado == 'en_proceso' %}bg-info
                             {% elif ticket.estado == 'cerrado' %}bg-secondary
                             {% else %}bg-warning
                             {% endif %}">
-                            {{ ticket.estado }}
+                            {{ ticket.estado|label }}
                         </span>
                     </div>
                     <div class="mb-2">
-                        <strong>Prioridad:</strong>
+                        <strong>{{ _('Priority:') }}</strong>
                         <span class="badge
                             {% if ticket.prioridad == 'urgente' %}bg-danger
                             {% elif ticket.prioridad == 'alta' %}bg-warning
                             {% elif ticket.prioridad == 'media' %}bg-info
                             {% else %}bg-secondary
                             {% endif %}">
-                            {{ ticket.prioridad }}
+                            {{ ticket.prioridad|label }}
                         </span>
                     </div>
                     <div class="mb-2">
-                        <strong>Categoría:</strong> {{ ticket.categoria }}
+                        <strong>{{ _('Category:') }}</strong> {{ ticket.categoria|label }}
                     </div>
                     <div class="mb-2">
-                        <strong>Solicitante:</strong> {{ ticket.solicitante_nombre }}
+                        <strong>{{ _('Requester:') }}</strong> {{ ticket.solicitante_nombre }}
                     </div>
                     <div class="mb-2">
-                        <strong>Asignado a:</strong> {{ ticket.asignado_nombre or 'Sin asignar' }}
+                        <strong>{{ _('Assigned to:') }}</strong> {{ ticket.asignado_nombre or _('Unassigned') }}
                     </div>
                     <div class="mb-2">
-                        <strong>Creado:</strong> {{ ticket.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                        <strong>{{ _('Created:') }}</strong> {{ ticket.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
                     </div>
                     {% if ticket.fecha_actualizacion %}
                     <div class="mb-2">
-                        <strong>Última actualización:</strong> {{ ticket.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
+                        <strong>{{ _('Last updated:') }}</strong> {{ ticket.fecha_actualizacion.strftime('%d/%m/%Y %H:%M') }}
                     </div>
                     {% endif %}
                 </div>
@@ -113,22 +113,22 @@
             {% if session.get('rol') in ['admin', 'soporte'] %}
             <div class="card">
                 <div class="card-header bg-warning">
-                    <h6 class="mb-0"><i class="bi bi-gear"></i> Gestión (Admin/Soporte)</h6>
+                    <h6 class="mb-0"><i class="bi bi-gear"></i> {{ _('Manage Ticket (Admin/Support)') }}</h6>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('tickets.update_status', ticket_id=ticket.id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="mb-3">
-                            <label for="estado" class="form-label">Actualizar Estado</label>
+                            <label for="estado" class="form-label">{{ _('Update Status') }}</label>
                             <select class="form-select" id="estado" name="estado">
-                                <option value="abierto" {% if ticket.estado == 'abierto' %}selected{% endif %}>Abierto</option>
-                                <option value="en_proceso" {% if ticket.estado == 'en_proceso' %}selected{% endif %}>En Proceso</option>
-                                <option value="resuelto" {% if ticket.estado == 'resuelto' %}selected{% endif %}>Resuelto</option>
-                                <option value="cerrado" {% if ticket.estado == 'cerrado' %}selected{% endif %}>Cerrado</option>
+                                <option value="abierto" {% if ticket.estado == 'abierto' %}selected{% endif %}>{{ 'abierto'|label }}</option>
+                                <option value="en_proceso" {% if ticket.estado == 'en_proceso' %}selected{% endif %}>{{ 'en_proceso'|label }}</option>
+                                <option value="resuelto" {% if ticket.estado == 'resuelto' %}selected{% endif %}>{{ 'resuelto'|label }}</option>
+                                <option value="cerrado" {% if ticket.estado == 'cerrado' %}selected{% endif %}>{{ 'cerrado'|label }}</option>
                             </select>
                         </div>
                         <button type="submit" class="btn btn-warning w-100">
-                            <i class="bi bi-check-circle"></i> Actualizar
+                            <i class="bi bi-check-circle"></i> {{ _('Update') }}
                         </button>
                     </form>
                 </div>

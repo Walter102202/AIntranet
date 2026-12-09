@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Usuarios - Portal de Intranet{% endblock %}
+{% block title %}{{ _('User Management - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1><i class="bi bi-people-fill"></i> Gestión de Usuarios</h1>
+            <h1><i class="bi bi-people-fill"></i> {{ _('User Management') }}</h1>
         </div>
         <div class="col-md-4 text-end">
             <a href="{{ url_for('auth.user_create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Nuevo Usuario
+                <i class="bi bi-plus-circle"></i> {{ _('New User') }}
             </a>
         </div>
     </div>
@@ -19,12 +19,12 @@
     <ul class="nav nav-tabs" id="userTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" role="tab">
-                <i class="bi bi-check-circle"></i> Activos ({{ active_users|length }})
+                <i class="bi bi-check-circle"></i> {{ _('Active (') }}{{ active_users|length }})
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" role="tab">
-                <i class="bi bi-x-circle"></i> No Activos ({{ inactive_users|length }})
+                <i class="bi bi-x-circle"></i> {{ _('Inactive (') }}{{ inactive_users|length }})
             </button>
         </li>
     </ul>
@@ -41,12 +41,12 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Username</th>
-                                    <th>Nombre Completo</th>
+                                    <th>{{ _('User Name') }}</th>
+                                    <th>{{ _('Full Name') }}</th>
                                     <th>Email</th>
-                                    <th>Rol</th>
-                                    <th>Fecha Creación</th>
-                                    <th>Acciones</th>
+                                    <th>{{ _('Role') }}</th>
+                                    <th>{{ _('Date Created') }}</th>
+                                    <th>{{ _('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -67,7 +67,7 @@
                                             {% elif user.rol == 'soporte' %}bg-info
                                             {% else %}bg-secondary
                                             {% endif %}">
-                                            {{ user.rol }}
+                                            {{ user.rol|label }}
                                         </span>
                                     </td>
                                     <td>
@@ -77,19 +77,19 @@
                                     </td>
                                     <td>
                                         <a href="{{ url_for('auth.user_edit', user_id=user.id) }}" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-pencil"></i> Editar
+                                            <i class="bi bi-pencil"></i> {{ _('Edit') }}
                                         </a>
                                         {% if user.id != session.get('user_id') %}
                                         <form method="POST" action="{{ url_for('auth.user_deactivate', user_id=user.id) }}"
                                               style="display: inline;"
-                                              onsubmit="return confirm('¿Estás seguro de desactivar este usuario?');">
+                                              onsubmit="return confirm(AIntranet.t('deactivateUserConfirm'));">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                             <button type="submit" class="btn btn-sm btn-danger">
-                                                <i class="bi bi-x-circle"></i> Desactivar
+                                                <i class="bi bi-x-circle"></i> {{ _('Deactivate') }}
                                             </button>
                                         </form>
                                         {% else %}
-                                        <span class="badge bg-success">Tú</span>
+                                        <span class="badge bg-success">{{ _('You') }}</span>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -99,12 +99,12 @@
                     </div>
                     <div class="mt-3">
                         <p class="text-muted">
-                            <i class="bi bi-info-circle"></i> Total de usuarios activos: {{ active_users|length }}
+                            <i class="bi bi-info-circle"></i> {{ _('Total active users:') }} {{ active_users|length }}
                         </p>
                     </div>
                     {% else %}
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> No hay usuarios activos.
+                        <i class="bi bi-info-circle"></i> {{ _('There are no active users.') }}
                     </div>
                     {% endif %}
                 </div>
@@ -121,12 +121,12 @@
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Username</th>
-                                    <th>Nombre Completo</th>
+                                    <th>{{ _('User Name') }}</th>
+                                    <th>{{ _('Full Name') }}</th>
                                     <th>Email</th>
-                                    <th>Rol</th>
-                                    <th>Fecha Creación</th>
-                                    <th>Acciones</th>
+                                    <th>{{ _('Role') }}</th>
+                                    <th>{{ _('Date Created') }}</th>
+                                    <th>{{ _('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -147,7 +147,7 @@
                                             {% elif user.rol == 'soporte' %}bg-info
                                             {% else %}bg-secondary
                                             {% endif %}">
-                                            {{ user.rol }}
+                                            {{ user.rol|label }}
                                         </span>
                                     </td>
                                     <td>
@@ -157,14 +157,14 @@
                                     </td>
                                     <td>
                                         <a href="{{ url_for('auth.user_edit', user_id=user.id) }}" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-pencil"></i> Editar
+                                            <i class="bi bi-pencil"></i> {{ _('Edit') }}
                                         </a>
                                         <form method="POST" action="{{ url_for('auth.user_activate', user_id=user.id) }}"
                                               style="display: inline;"
-                                              onsubmit="return confirm('¿Estás seguro de activar este usuario?');">
+                                              onsubmit="return confirm(AIntranet.t('activateUserConfirm'));">
                                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                             <button type="submit" class="btn btn-sm btn-success">
-                                                <i class="bi bi-check-circle"></i> Activar
+                                                <i class="bi bi-check-circle"></i> {{ _('Activate') }}
                                             </button>
                                         </form>
                                     </td>
@@ -175,12 +175,12 @@
                     </div>
                     <div class="mt-3">
                         <p class="text-muted">
-                            <i class="bi bi-info-circle"></i> Total de usuarios inactivos: {{ inactive_users|length }}
+                            <i class="bi bi-info-circle"></i> {{ _('Total inactive users:') }} {{ inactive_users|length }}
                         </p>
                     </div>
                     {% else %}
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> No hay usuarios inactivos.
+                        <i class="bi bi-info-circle"></i> {{ _('There are no inactive users.') }}
                     </div>
                     {% endif %}
                 </div>

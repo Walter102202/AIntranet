@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Agregar Reporte Power BI{% endblock %}
+{% block title %}{{ _('Add Power BI Report') }}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -48,7 +48,7 @@
         <div class="col-lg-7">
             <div class="card shadow">
                 <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Agregar Reporte Power BI</h4>
+                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> {{ _('Add Power BI Report') }}</h4>
                 </div>
                 <div class="card-body">
                     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -56,7 +56,7 @@
                             {% for category, message in messages %}
                             <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                                 {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ _('Dismiss') }}"></button>
                             </div>
                             {% endfor %}
                         {% endif %}
@@ -65,59 +65,59 @@
                     <form method="POST" id="reportForm">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="mb-3">
-                            <label for="titulo" class="form-label fw-bold">Título del Reporte *</label>
+                            <label for="titulo" class="form-label fw-bold">{{ _('Report Title *') }}</label>
                             <input type="text" class="form-control" id="titulo" name="titulo" required
-                                   placeholder="Ej: Reporte de Ventas Mensuales">
+                                   placeholder="{{ _('E.g., Monthly Sales Report') }}">
                         </div>
 
                         <div class="mb-3">
-                            <label for="descripcion" class="form-label fw-bold">Descripción</label>
+                            <label for="descripcion" class="form-label fw-bold">{{ _('Description') }}</label>
                             <textarea class="form-control" id="descripcion" name="descripcion" rows="3"
-                                      placeholder="Describe brevemente el contenido del reporte..."></textarea>
+                                      placeholder="{{ _('Briefly describe the report...') }}"></textarea>
                         </div>
 
                         <div class="mb-3">
                             <label for="embed_code" class="form-label fw-bold">
-                                Código de Power BI *
-                                <span class="badge bg-info ms-2">Acepta URL o código iframe</span>
+                                {{ _('Power BI Code *') }}
+                                <span class="badge bg-info ms-2">{{ _('Accepts a URL or iframe code') }}</span>
                             </label>
                             <textarea class="form-control font-monospace" id="embed_code" rows="5" required
-                                      placeholder="Pega aquí el código iframe completo O solo la URL..."></textarea>
+                                      placeholder="{{ _('Paste the full iframe code OR just the URL...') }}"></textarea>
                             <input type="hidden" id="embed_url" name="embed_url">
 
                             <div id="urlExtracted" class="alert alert-success-custom mt-2" style="display:none;">
-                                <i class="bi bi-check-circle-fill"></i> <strong>URL extraída correctamente:</strong>
+                                <i class="bi bi-check-circle-fill"></i> <strong>{{ _('URL extracted:') }}</strong>
                                 <div class="small mt-1" id="extractedUrlPreview"></div>
                             </div>
 
                             <div class="form-text">
                                 <i class="bi bi-lightbulb"></i>
-                                <strong>Acepta ambos formatos:</strong>
+                                <strong>{{ _('Both formats are accepted:') }}</strong>
                                 <ul class="small mb-0 mt-1">
-                                    <li>URL directa: <code>https://app.powerbi.com/view?r=...</code></li>
-                                    <li>Código iframe completo: <code>&lt;iframe title="..."...&gt;&lt;/iframe&gt;</code></li>
+                                    <li>{{ _('Direct URL:') }} <code>{{ _('https://app.powerbi.com/view?r=...') }}</code></li>
+                                    <li>{{ _('Full iframe code:') }} <code>{{ _('<iframe title="..."...></iframe>') }}</code></li>
                                 </ul>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="categoria" class="form-label fw-bold">Categoría</label>
+                            <label for="categoria" class="form-label fw-bold">{{ _('Category') }}</label>
                             <select class="form-select" id="categoria" name="categoria">
-                                <option value="general">General</option>
-                                <option value="ventas">Ventas</option>
-                                <option value="finanzas">Finanzas</option>
-                                <option value="operaciones">Operaciones</option>
-                                <option value="rrhh">Recursos Humanos</option>
-                                <option value="marketing">Marketing</option>
+                                <option value="general">{{ 'general'|label }}</option>
+                                <option value="ventas">{{ 'ventas'|label }}</option>
+                                <option value="finanzas">{{ 'finanzas'|label }}</option>
+                                <option value="operaciones">{{ 'operaciones'|label }}</option>
+                                <option value="rrhh">{{ _('Human Resources') }}</option>
+                                <option value="marketing">{{ 'marketing'|label }}</option>
                             </select>
                         </div>
 
                         <div class="d-flex justify-content-between">
                             <a href="{{ url_for('kpis.index') }}" class="btn btn-secondary">
-                                <i class="bi bi-x-circle"></i> Cancelar
+                                <i class="bi bi-x-circle"></i> {{ _('Cancel') }}
                             </a>
                             <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
-                                <i class="bi bi-save"></i> Guardar Reporte
+                                <i class="bi bi-save"></i> {{ _('Save Report') }}
                             </button>
                         </div>
                     </form>
@@ -129,40 +129,40 @@
         <div class="col-lg-5">
             <div class="card shadow mb-3">
                 <div class="card-header bg-info text-white">
-                    <h5 class="mb-0"><i class="bi bi-question-circle"></i> ¿Cómo obtener el código?</h5>
+                    <h5 class="mb-0"><i class="bi bi-question-circle"></i> {{ _('How do I get the code?') }}</h5>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
                         <span class="step-number">1</span>
-                        <strong>Abre tu reporte en Power BI</strong>
-                        <p class="small text-muted ms-4 mb-2">Ve a app.powerbi.com y selecciona tu reporte</p>
+                        <strong>{{ _('Open your report in Power BI') }}</strong>
+                        <p class="small text-muted ms-4 mb-2">{{ _('Go to app.powerbi.com and select your report') }}</p>
                     </div>
 
                     <div class="mb-3">
                         <span class="step-number">2</span>
-                        <strong>Publica en la Web</strong>
+                        <strong>{{ _('Publish to the web') }}</strong>
                         <p class="small text-muted ms-4 mb-2">
-                            Click en: <code>Archivo → Insertar informe → Publicar en la Web</code>
+                            {{ _('Click:') }} <code>{{ _('File → Embed report → Publish to web') }}</code>
                         </p>
                     </div>
 
                     <div class="mb-3">
                         <span class="step-number">3</span>
-                        <strong>Copia el código</strong>
+                        <strong>{{ _('Copy the code') }}</strong>
                         <p class="small text-muted ms-4 mb-2">
-                            Power BI te mostrará dos opciones:
+                            {{ _('Power BI will show two options:') }}
                         </p>
                         <ul class="small text-muted">
-                            <li><strong>Vínculo:</strong> Copia la URL que comienza con <code>https://app.powerbi.com/view?r=...</code></li>
-                            <li><strong>HTML para pegar:</strong> Copia todo el código <code>&lt;iframe...&gt;</code></li>
+                            <li><strong>{{ _('Link:') }}</strong> {{ _('Copy the URL that starts with') }} <code>{{ _('https://app.powerbi.com/view?r=...') }}</code></li>
+                            <li><strong>{{ _('HTML to paste:') }}</strong> {{ _('Copy all the code') }} <code>{{ _('<iframe...>') }}</code></li>
                         </ul>
                     </div>
 
                     <div>
                         <span class="step-number">4</span>
-                        <strong>Pega aquí</strong>
+                        <strong>{{ _('Paste it here') }}</strong>
                         <p class="small text-muted ms-4 mb-0">
-                            Pega cualquiera de los dos en el campo "Código de Power BI" arriba
+                            {{ _('Paste either format in the Power BI Code field above') }}
                         </p>
                     </div>
                 </div>
@@ -170,15 +170,14 @@
 
             <div class="card shadow">
                 <div class="card-header bg-warning text-dark">
-                    <h6 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Importante</h6>
+                    <h6 class="mb-0"><i class="bi bi-exclamation-triangle"></i> {{ _('Important') }}</h6>
                 </div>
                 <div class="card-body">
                     <p class="small mb-2">
-                        <strong>Nota de seguridad:</strong> Al usar "Publicar en la Web",
-                        el reporte será público y cualquiera con el enlace podrá verlo.
+                        <strong>{{ _('Security note:') }}</strong> {{ _('Publishing to the web makes the report public. Anyone with the link can view it.') }}
                     </p>
                     <p class="small mb-0">
-                        Solo usa esta opción si el contenido puede ser compartido públicamente.
+                        {{ _('Only use this option if the content can be shared publicly.') }}
                     </p>
                 </div>
             </div>
@@ -268,7 +267,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
     // Validar que el título no esté vacío
     if (!titulo) {
         e.preventDefault();
-        alert('Por favor, ingresa un título para el reporte');
+        alert(AIntranet.t('reportTitleRequired'));
         document.getElementById('titulo').focus();
         return false;
     }
@@ -276,7 +275,7 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
     // Validar que la URL de Power BI sea válida
     if (!embedUrl || !embedUrl.includes('powerbi.com')) {
         e.preventDefault();
-        alert('Por favor, pega un código válido de Power BI');
+        alert(AIntranet.t('invalidPowerBICode'));
         document.getElementById('embed_code').focus();
         return false;
     }

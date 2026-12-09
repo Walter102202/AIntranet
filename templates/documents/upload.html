@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Subir Documento - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Upload Document - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container">
     <div class="row">
         <div class="col-12 mb-3">
             <a href="{{ url_for('documents.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Volver
+                <i class="bi bi-arrow-left"></i> {{ _('Back') }}
             </a>
         </div>
     </div>
@@ -16,57 +16,57 @@
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-cloud-upload"></i> Subir Documento</h5>
+                    <h5 class="mb-0"><i class="bi bi-cloud-upload"></i> {{ _('Upload Document') }}</h5>
                 </div>
                 <div class="card-body">
                     <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                         <div class="mb-3">
-                            <label for="titulo" class="form-label">Título del Documento</label>
+                            <label for="titulo" class="form-label">{{ _('Document Title') }}</label>
                             <input type="text" class="form-control" id="titulo" name="titulo" required>
                             <div class="invalid-feedback">
-                                Por favor ingresa un título
+                                {{ _('Please enter a title') }}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="descripcion" class="form-label">Descripción</label>
+                            <label for="descripcion" class="form-label">{{ _('Description') }}</label>
                             <textarea class="form-control" id="descripcion" name="descripcion" rows="3"
-                                      placeholder="Describe el contenido del documento..."></textarea>
+                                      placeholder="{{ _('Describe the document...') }}"></textarea>
                         </div>
 
                         <div class="mb-3">
-                            <label for="categoria" class="form-label">Categoría</label>
+                            <label for="categoria" class="form-label">{{ _('Category') }}</label>
                             <select class="form-select" id="categoria" name="categoria" required>
-                                <option value="">Selecciona una categoría...</option>
-                                <option value="politicas">Políticas</option>
-                                <option value="procedimientos">Procedimientos</option>
-                                <option value="manuales">Manuales</option>
-                                <option value="formularios">Formularios</option>
-                                <option value="otros">Otros</option>
+                                <option value="">{{ _('Select a category...') }}</option>
+                                <option value="politicas">{{ 'politicas'|label }}</option>
+                                <option value="procedimientos">{{ 'procedimientos'|label }}</option>
+                                <option value="manuales">{{ 'manuales'|label }}</option>
+                                <option value="formularios">{{ 'formularios'|label }}</option>
+                                <option value="otros">{{ 'otros'|label }}</option>
                             </select>
                             <div class="invalid-feedback">
-                                Por favor selecciona una categoría
+                                {{ _('Please select a category') }}
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="file" class="form-label">Archivo</label>
+                            <label for="file" class="form-label">{{ _('File') }}</label>
                             <input type="file" class="form-control" id="file" name="file" required>
                             <div class="invalid-feedback">
-                                Por favor selecciona un archivo
+                                {{ _('Please select a file') }}
                             </div>
                             <div class="form-text">
-                                Tamaño máximo: 16 MB. Formatos permitidos: PDF, DOC, DOCX, XLS, XLSX, TXT, PNG, JPG
+                                {{ _('Maximum size: 16 MB. Allowed formats: PDF, DOC, DOCX, XLS, XLSX, TXT, PNG, JPG') }}
                             </div>
                         </div>
 
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="bi bi-cloud-upload"></i> Subir Documento
+                                <i class="bi bi-cloud-upload"></i> {{ _('Upload Document') }}
                             </button>
                             <a href="{{ url_for('documents.index') }}" class="btn btn-outline-secondary">
-                                Cancelar
+                                {{ _('Cancel') }}
                             </a>
                         </div>
                     </form>

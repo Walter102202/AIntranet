@@ -1,400 +1,152 @@
-# CLAUDE.md - Guía para Asistentes de IA
+# CLAUDE.md
 
-Este documento proporciona contexto y directrices para que los asistentes de IA trabajen de manera efectiva con este repositorio.
+Map of the code for AI assistants. **Read `AGENTS.md` first**: it has the
+working rules (decision rule, bugs rule, language rule, chat agent rules) and
+how to run the app and the tests.
 
-## Descripción del Proyecto
+## Project
 
-**AIntranet** es un portal de intranet corporativo desarrollado en Python con Flask. Incluye un chatbot inteligente con IA que puede ejecutar acciones (vacaciones, tickets, anuncios) y analizar reportes de Power BI usando capacidades de visión.
+AIntranet is a corporate intranet in Flask with a chat agent that acts on the
+user's behalf (vacations, tickets, announcements, collections lookups) with
+the user's permissions, and can optionally analyze Power BI reports with
+vision. It is a prototype, not production-ready. The UI is in English and
+Spanish.
 
-## Stack Tecnológico
+## Stack
 
-| Componente | Tecnología |
-|------------|------------|
-| Backend | Python 3.8+, Flask 3.0 |
-| Base de datos | MySQL 5.7+ |
-| Templates | Jinja2 |
-| Frontend | HTML5, CSS3, JavaScript (vanilla) |
-| Chatbot LLM | OpenAI API (compatible con GPT-4o, GPT-5.1) |
-| Autenticación | Sesiones Flask + OAuth (Microsoft, Google) |
-| Screenshots | Playwright |
+| Part | Technology |
+|---|---|
+| Backend | Python 3.12, Flask 3.0 |
+| Database | MySQL 8.4 (`utf8mb4_unicode_ci`) |
+| UI | Jinja2, vanilla JS, Flask-Babel (English source, Spanish catalog) |
+| Chat agent | Any OpenAI-compatible API (function calling); mock mode without a key |
+| Auth | Flask sessions; OAuth with Microsoft or Google (optional) |
+| Power BI screenshots | Playwright (optional, `requirements-powerbi.txt`) |
+| Tests | pytest on a real MySQL, scripted fake LLM; GitHub Actions |
+| Local run | Docker Compose (`db` on 127.0.0.1:3307, `app` on 127.0.0.1:5050) |
 
-## Estructura del Proyecto
+## Layout
 
 ```
-AIntranet/
-├── app.py                      # Aplicación principal Flask
-├── config.py                   # Configuración (env vars)
-├── database.py                 # Conexión MySQL y helpers
-├── models.py                   # Modelos de datos (Active Record pattern)
-├── requirements.txt            # Dependencias Python
-├── .env.example                # Plantilla de variables de entorno
-│
-├── modules/                    # Módulos (Flask Blueprints)
-│   ├── auth/                   # Autenticación y usuarios
-│   │   ├── __init__.py         # Blueprint: auth_bp, prefix=/auth
-│   │   └── routes.py           # Login, logout, OAuth, CRUD usuarios
-│   │
-│   ├── announcements/          # Anuncios corporativos
-│   │   └── routes.py           # Blueprint: announcements_bp, prefix=/announcements
-│   │
-│   ├── chatbot/                # Chatbot con IA
-│   │   ├── __init__.py         # Blueprint: chatbot_bp, prefix=/chatbot
-│   │   ├── routes.py           # API endpoints del chat
-│   │   ├── models.py           # ChatbotSession, ChatbotMessage, ChatbotAction
-│   │   ├── llm_client.py       # Cliente LLM (OpenAI API)
-│   │   ├── tools.py            # Herramientas/funciones del chatbot
-│   │   └── screenshot_service.py  # Captura de screenshots Power BI
-│   │
-│   ├── cobranzas/              # Gestión de cobranzas
-│   │   └── routes.py           # Blueprint: cobranzas_bp, prefix=/cobranzas
-│   │
-│   ├── documents/              # Documentos corporativos
-│   │   └── routes.py           # Blueprint: documents_bp, prefix=/documents
-│   │
-│   ├── employees/              # Directorio de empleados
-│   │   └── routes.py           # Blueprint: employees_bp, prefix=/employees
-│   │
-│   ├── kpis/                   # KPIs y reportes Power BI
-│   │   └── routes.py           # Blueprint: kpis_bp, prefix=/kpis
-│   │
-│   ├── tickets/                # Sistema de tickets
-│   │   └── routes.py           # Blueprint: tickets_bp, prefix=/tickets
-│   │
-│   └── vacations/              # Gestión de vacaciones
-│       └── routes.py           # Blueprint: vacations_bp, prefix=/vacations
-│
-├── templates/                  # Plantillas Jinja2
-│   ├── base.html               # Template base con navbar y layout
-│   ├── login.html              # Página de login
-│   ├── dashboard.html          # Dashboard principal
-│   ├── 404.html, 500.html      # Páginas de error
-│   └── [módulo]/               # Templates por módulo
-│
-├── static/                     # Archivos estáticos
-│   ├── css/
-│   │   ├── style.css           # Estilos principales
-│   │   └── chatbot.css         # Estilos del chatbot
-│   ├── js/
-│   │   ├── main.js             # JavaScript principal
-│   │   └── chatbot.js          # JavaScript del chatbot
-│   └── uploads/                # Archivos subidos por usuarios
-│
-├── sql/                        # Scripts SQL adicionales
-│   ├── migrations/             # Migraciones de BD
-│   └── powerbi_reports.sql     # Esquema de reportes Power BI
-│
-└── screenshots/                # Capturas de pantalla (documentación)
+app.py                  Flask app: blueprints, CSRF, rate limits, error pages, dashboard
+config.py               Settings from the environment (DB_*, LLM_*, OAuth, ...)
+database.py             MySQL connection pool, execute_query / execute_many
+models.py               Data access, Active Record style with static methods
+audit.py                log_action() into audit_log
+modules/                One Flask blueprint per area
+  auth/                 /auth: login, logout, OAuth, user admin
+  employees/            /employees: directory
+  vacations/            /vacations: requests and approvals
+  documents/            /documents: uploads and downloads
+  announcements/        /announcements
+  tickets/              /tickets: support tickets and comments
+  cobranzas/            /cobranzas: collections and ML results
+  kpis/                 /kpis: Power BI reports
+  chatbot/              /chatbot: chat API
+    routes.py           Chat loop: history, model call, tool calls
+    llm_client.py       LLMClient (OpenAI-compatible), MockLLMClient, system prompt
+    tools.py            Tool definitions and their execution
+    models.py           ChatbotSession, ChatbotMessage, ChatbotAction
+    screenshot_service.py  Power BI screenshots (Playwright, imported lazily)
+templates/, static/     Jinja templates per module; css and js
+scripts/                python -m scripts.<name>: bootstrap, seed_demo, init_db, seeds, legacy migrations
+sql/                    Schema files (structure only, idempotent); sql/migrations/ for old databases
+tests/                  pytest suite; conftest.py fixtures, fakes.py (ScriptedLLMClient)
+docs/                   Guides (OAuth, Power BI) and docs/decisions/
 ```
 
-## Esquemas de Base de Datos
+## Database
 
-### Tablas Principales (`schema.sql`)
-- `usuarios` - Usuarios del sistema con roles
-- `departamentos` - Departamentos de la empresa
-- `empleados` - Directorio de empleados
-- `vacaciones` - Solicitudes de vacaciones
-- `documentos` - Documentos corporativos
-- `anuncios` - Anuncios y noticias
-- `tickets` - Tickets de soporte
-- `ticket_comentarios` - Comentarios en tickets
+`scripts/bootstrap.py` loads, in order:
 
-### Tablas del Chatbot (`chatbot_schema.sql`)
-- `chatbot_sessions` - Sesiones de conversación
-- `chatbot_messages` - Mensajes (user, assistant, system, tool)
-- `chatbot_actions` - Acciones ejecutadas por el chatbot
+- `sql/schema.sql`: `usuarios`, `departamentos`, `empleados`, `vacaciones`,
+  `documentos`, `anuncios`, `tickets`, `ticket_comentarios`, `audit_log`.
+- `sql/chatbot_schema.sql`: `chatbot_sessions`, `chatbot_messages`
+  (role `user`/`assistant`/`system`/`tool`), `chatbot_actions`.
+- `sql/cobranzas_schema.sql`: `clientes`, `facturas`, `pagos`,
+  `pago_facturas`, `cobranza_seguimientos`, `cobranza_alertas`; views
+  `v_cartera_cliente`, `v_antiguedad_saldos`.
+- `sql/ml_results_schema.sql`: `ml_modelos`, `ml_ejecuciones`,
+  `ml_kdd_proceso`, `ml_resultados_cliente`, `ml_metricas_modelo`,
+  `ml_comparaciones`, `ml_features`; three `v_ml_*` views.
+- `sql/powerbi_reports.sql`: `powerbi_reports`.
 
-### Tablas de Cobranzas (`cobranzas_schema.sql`)
-- `clientes` - Clientes con datos de crédito
-- `facturas` - Facturas y saldos
-- `pagos` - Historial de pagos
-- `cobranza_seguimientos` - Seguimiento de cobranza
+Table, column and enum names are Spanish and stay that way. Demo data comes
+from `scripts/seed_demo.py` (English, only into a database with no users).
 
-### Tablas ML/KDD (`ml_results_schema.sql`)
-- `ml_modelos` - Modelos de machine learning
-- `ml_ejecuciones` - Ejecuciones de modelos
-- `ml_kdd_proceso` - Etapas del proceso KDD
-- `ml_resultados_cliente` - Resultados por cliente
-- `ml_metricas_modelo` - Métricas de rendimiento
+## Roles
 
-### Tablas Power BI
-- `powerbi_reports` - Reportes embebidos con filtros
+| Role (`usuarios.rol`) | Can |
+|---|---|
+| `admin` | Everything: users, announcements, statistics |
+| `rrhh` | Vacations and employees, collections lookups |
+| `soporte` | Tickets, collections lookups |
+| `empleado` | Own requests and company information |
 
-## Roles de Usuario
+## Chat agent
 
-| Rol | Permisos |
-|-----|----------|
-| `admin` | Acceso completo, CRUD usuarios, anuncios, estadísticas |
-| `rrhh` | Gestión de vacaciones y empleados |
-| `soporte` | Gestión de tickets |
-| `empleado` | Acceso básico, solicitudes propias |
+1. The browser posts to `/chatbot/chat`.
+2. The route loads or creates the user's chat session and its history.
+3. It builds the system prompt with the user's context
+   (`LLMClient.build_system_message`) and the tools offered to the user's role.
+4. It calls the model; for each tool call it runs the tool (read tools) or
+   stores a pending action that the user must confirm (write tools), feeds
+   the results back, and repeats, up to 5 rounds.
+5. It saves and returns the answer.
 
-## Arquitectura del Chatbot
+The role table in `modules/chatbot/permissions.py` decides which tools a role
+is offered and may execute; write tools are listed in `ACTION_TOOLS` in
+`modules/chatbot/actions.py`. Tool groups:
 
-### Flujo de Conversación
-1. Usuario envía mensaje → `/chatbot/chat` POST
-2. Se obtiene/crea sesión de chatbot
-3. Se carga historial de conversación
-4. Se construye mensaje del sistema con contexto del usuario
-5. Se envía al LLM con herramientas disponibles
-6. Si hay `tool_calls`, se ejecutan y se continúa iterando
-7. Se guarda respuesta y se retorna al usuario
+- Everyone: read employees, departments, documents, announcements, own
+  vacations and tickets; request a vacation; create a ticket.
+- `admin`, `rrhh`: all vacations, approve or reject them.
+- `admin`, `soporte`: all tickets, update their status, assign them.
+- `admin`: create users and announcements, system statistics.
+- `admin`, `rrhh`, `soporte`: collections lookups (clients, debt, invoices,
+  balance aging, weighted delay, dashboard).
+- Power BI (list, analyze with vision, filters): only with
+  `POWERBI_ENABLED=true`.
 
-### Herramientas del Chatbot (Function Calling)
+To add a tool: define `_x_tool()` (OpenAI schema) and `_execute_x()` in
+`tools.py`, add it to the dispatch in `execute_tool()`, give it a role set in
+`permissions.py`, and, if it writes, add it to `ACTION_TOOLS` with a
+`describe_action` line.
 
-Definidas en `modules/chatbot/tools.py`:
+Model settings (environment): `LLM_API_KEY` (empty: mock mode), `LLM_API_BASE`,
+`LLM_MODEL`, `LLM_MAX_TOKENS`, `LLM_TEMPERATURE`, and for GPT-5.1 models
+`LLM_VERBOSITY`, `LLM_REASONING_EFFORT`, `LLM_VISION_REASONING_EFFORT`.
+See `.env.example`.
 
-**Para todos los usuarios:**
-- `get_employees_info` - Buscar empleados
-- `get_departments_info` - Listar departamentos
-- `get_documents_info` - Consultar documentos
-- `get_my_vacations` - Ver mis vacaciones
-- `get_my_tickets` - Ver mis tickets
-- `get_announcements` - Ver anuncios
-- `request_vacation` - Solicitar vacaciones
-- `create_ticket` - Crear ticket de soporte
-- `list_powerbi_reports` - Listar reportes Power BI
-- `analyze_powerbi_report` - Analizar reporte con visión
-- `get_powerbi_report_filters` - Obtener filtros de reporte
+## Code conventions
 
-**Solo RRHH/Admin:**
-- `get_all_vacations` - Ver todas las vacaciones
-- `approve_vacation` - Aprobar vacaciones
-- `reject_vacation` - Rechazar vacaciones
+- New code, comments and docstrings in English. Existing Spanish comments
+  stay; identifiers and database names stay as they are.
+- User-facing strings go through `_()` (see the language rule in AGENTS.md).
+- Imports: standard library, third party, local.
+- Models: static methods that call `execute_query`; it returns a list of
+  dicts for `SELECT`, the last row id for writes, and `None` on a database
+  error (logged). Check for `None`.
+- Routes: one blueprint per module, `@login_required` from
+  `modules.auth.routes` (`modules/chatbot/routes.py` has its own JSON
+  version). Every POST needs a CSRF token.
+- Tools and JSON APIs return `{'success': bool, 'data' | 'error': ...}`.
 
-**Solo Soporte/Admin:**
-- `get_all_tickets` - Ver todos los tickets
-- `update_ticket_status` - Actualizar estado de ticket
-- `assign_ticket` - Asignar ticket
-
-**Solo Admin:**
-- `create_user` - Crear usuario
-- `create_announcement` - Crear anuncio
-- `get_system_stats` - Estadísticas del sistema
-
-**Cobranzas (admin, rrhh, soporte):**
-- `buscar_cliente` - Buscar clientes
-- `get_deuda_cliente` - Ver deuda de cliente
-- `get_atraso_promedio_ponderado` - Calcular atraso ponderado
-- `get_facturas_cliente` - Ver facturas
-- `get_resumen_cliente` - Resumen completo
-- `get_antiguedad_saldos` - Antigüedad de saldos
-- `get_dashboard_cobranzas` - Métricas de cobranzas
-
-### Configuración del LLM
-
-Variables de entorno:
-```env
-LLM_API_KEY=<api_key>
-LLM_API_BASE=https://api.openai.com/v1
-LLM_MODEL=gpt-5.1
-LLM_MAX_TOKENS=4000
-LLM_TEMPERATURE=0.3
-LLM_VERBOSITY=medium          # Solo GPT-5.1
-LLM_REASONING_EFFORT=medium   # Solo GPT-5.1
-LLM_VISION_REASONING_EFFORT=low  # Para análisis de imágenes
-```
-
-## Convenciones de Código
-
-### Python
-
-- **Idioma**: Código y comentarios principalmente en español
-- **Docstrings**: En español, formato simple
-- **Imports**: stdlib → third-party → local
-- **Nombres**:
-  - Variables/funciones: `snake_case`
-  - Clases: `PascalCase`
-  - Constantes: `UPPER_SNAKE_CASE`
-
-### Patrón de Modelos
-
-Los modelos en `models.py` usan un patrón Active Record simplificado con métodos estáticos:
-
-```python
-class Entity:
-    @staticmethod
-    def get_all():
-        query = "SELECT * FROM tabla WHERE activo = TRUE"
-        return execute_query(query, fetch=True)
-
-    @staticmethod
-    def get_by_id(entity_id):
-        query = "SELECT * FROM tabla WHERE id = %s"
-        result = execute_query(query, (entity_id,), fetch=True)
-        return result[0] if result else None
-
-    @staticmethod
-    def create(campo1, campo2):
-        query = "INSERT INTO tabla (campo1, campo2) VALUES (%s, %s)"
-        return execute_query(query, (campo1, campo2))
-```
-
-### Patrón de Rutas (Blueprints)
-
-```python
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-
-modulo_bp = Blueprint('modulo', __name__, url_prefix='/modulo')
-
-@modulo_bp.route('/')
-@login_required
-def index():
-    """Descripción de la ruta"""
-    # Lógica
-    return render_template('modulo/index.html', datos=datos)
-```
-
-### Manejo de Errores
-
-```python
-try:
-    # operación
-    if not result:
-        return {'success': False, 'error': 'Mensaje de error'}
-    return {'success': True, 'data': result}
-except Exception as e:
-    return {'success': False, 'error': str(e)}
-```
-
-## Comandos de Desarrollo
-
-### Setup Inicial
+## Commands
 
 ```bash
-# Crear entorno virtual
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-venv\Scripts\activate     # Windows
-
-# Instalar dependencias
-pip install -r requirements.txt
-
-# Configurar variables de entorno
-cp .env.example .env
-# Editar .env con tus valores
-
-# Crear base de datos MySQL
-mysql -u root -p
-CREATE DATABASE intranet_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-# Inicializar tablas y usuario admin
-python init_db.py
-
-# (Opcional) Inicializar chatbot
-python create_chatbot_tables.py
-
-# (Opcional) Datos de prueba de cobranzas
-python seed_cobranzas_data.py
+docker compose up --build                 # app on http://localhost:5050, demo users
+docker compose up -d db                   # only MySQL, for tests or a local app
+pybabel compile -d translations           # Spanish catalog (Docker and CI compile it themselves)
+python -m scripts.bootstrap               # schema + demo data into DB_NAME
+python -m scripts.bootstrap --no-demo     # schema only
+python -m scripts.init_db                 # non-demo database with one admin (ADMIN_PASSWORD)
+python -m pytest -q                       # tests (see AGENTS.md for the environment)
 ```
 
-### Ejecutar la Aplicación
+## Further docs
 
-```bash
-python app.py
-# Servidor en http://127.0.0.1:5000
-```
-
-### Scripts de Utilidad
-
-| Script | Descripción |
-|--------|-------------|
-| `init_db.py` | Crea tablas principales y usuario admin |
-| `init_chatbot_db.py` | Inicializa tablas del chatbot |
-| `create_chatbot_tables.py` | Crea tablas del chatbot |
-| `seed_cobranzas_data.py` | Genera datos de prueba de cobranzas |
-| `seed_ml_data.py` | Genera datos de prueba ML |
-| `migrate_role_enum.py` | Migración del enum 'role' |
-| `migrate_powerbi_filters.py` | Migración de filtros Power BI |
-| `sincronizar_usuarios_empleados.py` | Sincroniza usuarios con empleados |
-
-## Flujos de Trabajo Comunes
-
-### Agregar un Nuevo Módulo
-
-1. Crear directorio en `modules/nuevo_modulo/`
-2. Crear `__init__.py` con Blueprint
-3. Crear `routes.py` con rutas
-4. Registrar Blueprint en `app.py`
-5. Crear templates en `templates/nuevo_modulo/`
-6. Agregar modelos en `models.py` si es necesario
-7. Crear esquema SQL si hay nuevas tablas
-
-### Agregar una Nueva Herramienta al Chatbot
-
-1. En `modules/chatbot/tools.py`:
-   - Crear método `_nueva_tool(self)` que retorna la definición OpenAI
-   - Crear método `_execute_nueva_tool(self, args)` con la lógica
-   - Agregar al mapeo en `execute_tool()`
-   - Agregar a `get_available_tools()` según permisos
-
-### Modificar Esquema de Base de Datos
-
-1. Crear script de migración en `sql/migrations/`
-2. Documentar cambios
-3. Actualizar `models.py` si es necesario
-4. Probar migración en desarrollo antes de producción
-
-## Variables de Entorno Importantes
-
-```env
-# Base de datos (requerido)
-DB_HOST=localhost
-DB_USER=usuario
-DB_PASSWORD=password
-DB_NAME=intranet_db
-
-# Admin inicial
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=password_seguro
-ADMIN_EMAIL=admin@empresa.com
-
-# LLM/Chatbot (requerido para chatbot funcional)
-LLM_API_KEY=sk-...
-LLM_MODEL=gpt-5.1
-
-# OAuth (opcional)
-MICROSOFT_CLIENT_ID=
-MICROSOFT_CLIENT_SECRET=
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-# Seguridad
-SECRET_KEY=clave-secreta-produccion
-```
-
-## Notas para AI Assistants
-
-### Al Modificar Código
-
-1. **Mantener el idioma**: Comentarios, mensajes de error y UI en español
-2. **Seguir patrones existentes**: Revisar código similar antes de agregar nuevo
-3. **Validar inputs**: Siempre validar datos de usuario antes de usar
-4. **Manejar None**: Muchos métodos de modelos pueden retornar None
-5. **Usar transacciones**: Para operaciones múltiples en BD
-
-### Al Debuggear
-
-- Los errores del chatbot se loguean en consola con `[DEBUG]`
-- Errores de BD relacionados con 'role' tienen logging especial
-- El chatbot tiene modo mock si no hay `LLM_API_KEY`
-
-### Archivos Críticos No Modificar Sin Cuidado
-
-- `database.py` - Afecta toda la aplicación
-- `config.py` - Puede romper configuración
-- `models.py` - Muchos módulos dependen de estos
-- `modules/chatbot/tools.py` - Afecta capacidades del chatbot
-
-### Testing
-
-Actualmente no hay tests automatizados. Al agregar funcionalidad:
-1. Probar manualmente el flujo completo
-2. Verificar en diferentes roles de usuario
-3. Probar con datos límite y errores
-
-## Documentación Adicional
-
-- `README.md` - Guía general del proyecto
-- `OAUTH_SETUP.md` - Configuración de OAuth
-- `POWERBI_VISION_README.md` - Integración de visión Power BI
-- `docs/POWERBI_FILTERS_GUIDE.md` - Guía de filtros Power BI
+- `README.md`: overview and quickstart.
+- `docs/OAUTH_SETUP.md`: Microsoft and Google sign-in.
+- `docs/POWERBI_VISION_README.md`, `docs/POWERBI_FILTERS_GUIDE.md`: Power BI vision and filters.
+- `docs/decisions/`: why things are the way they are.

@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Documentos Corporativos - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Corporate Documents - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1><i class="bi bi-file-earmark-text"></i> Documentos Corporativos</h1>
+            <h1><i class="bi bi-file-earmark-text"></i> {{ _('Corporate Documents') }}</h1>
         </div>
         <div class="col-md-4 text-end">
             <a href="{{ url_for('documents.upload') }}" class="btn btn-primary">
-                <i class="bi bi-cloud-upload"></i> Subir Documento
+                <i class="bi bi-cloud-upload"></i> {{ _('Upload Document') }}
             </a>
         </div>
     </div>
@@ -19,22 +19,22 @@
         <div class="col-12">
             <div class="btn-group" role="group">
                 <a href="{{ url_for('documents.index') }}" class="btn btn-outline-primary {% if not selected_category %}active{% endif %}">
-                    Todos
+                    {{ _('All') }}
                 </a>
                 <a href="{{ url_for('documents.index', categoria='politicas') }}" class="btn btn-outline-primary {% if selected_category == 'politicas' %}active{% endif %}">
-                    Políticas
+                    {{ _('Policies') }}
                 </a>
                 <a href="{{ url_for('documents.index', categoria='procedimientos') }}" class="btn btn-outline-primary {% if selected_category == 'procedimientos' %}active{% endif %}">
-                    Procedimientos
+                    {{ _('Procedures') }}
                 </a>
                 <a href="{{ url_for('documents.index', categoria='manuales') }}" class="btn btn-outline-primary {% if selected_category == 'manuales' %}active{% endif %}">
-                    Manuales
+                    {{ _('Manuals') }}
                 </a>
                 <a href="{{ url_for('documents.index', categoria='formularios') }}" class="btn btn-outline-primary {% if selected_category == 'formularios' %}active{% endif %}">
-                    Formularios
+                    {{ _('Forms') }}
                 </a>
                 <a href="{{ url_for('documents.index', categoria='otros') }}" class="btn btn-outline-primary {% if selected_category == 'otros' %}active{% endif %}">
-                    Otros
+                    {{ 'otros'|label }}
                 </a>
             </div>
         </div>
@@ -47,14 +47,14 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Título</th>
-                            <th>Categoría</th>
-                            <th>Tipo</th>
-                            <th>Tamaño</th>
-                            <th>Subido por</th>
-                            <th>Fecha</th>
-                            <th>Descargas</th>
-                            <th>Acciones</th>
+                            <th>{{ _('Title') }}</th>
+                            <th>{{ _('Category') }}</th>
+                            <th>{{ _('Type') }}</th>
+                            <th>{{ _('Size') }}</th>
+                            <th>{{ _('Uploaded by') }}</th>
+                            <th>{{ _('Date') }}</th>
+                            <th>{{ _('Downloads') }}</th>
+                            <th>{{ _('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,14 +66,14 @@
                                 <br><small class="text-muted">{{ doc.descripcion[:80] }}{% if doc.descripcion|length > 80 %}...{% endif %}</small>
                                 {% endif %}
                             </td>
-                            <td><span class="badge bg-primary">{{ doc.categoria }}</span></td>
+                            <td><span class="badge bg-primary">{{ doc.categoria|label }}</span></td>
                             <td><span class="badge bg-secondary">{{ doc.tipo_archivo }}</span></td>
-                            <td>{{ (doc.tamanio / 1024) | round(2) }} KB</td>
+                            <td>{{ (doc.tamanio / 1024) | round(2) }} {{ _('KB') }}</td>
                             <td>{{ doc.subido_por_nombre }}</td>
                             <td>{{ doc.fecha_subida.strftime('%d/%m/%Y') }}</td>
                             <td><span class="badge bg-info">{{ doc.descargas }}</span></td>
                             <td>
-                                <a href="{{ url_for('documents.download', doc_id=doc.id) }}" class="btn btn-sm btn-success" title="Descargar">
+                                <a href="{{ url_for('documents.download', doc_id=doc.id) }}" class="btn btn-sm btn-success" title="{{ _('Download') }}">
                                     <i class="bi bi-download"></i>
                                 </a>
                             </td>
@@ -83,7 +83,7 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-muted mb-0">No hay documentos disponibles en esta categoría.</p>
+            <p class="text-muted mb-0">{{ _('There are no documents in this category.') }}</p>
             {% endif %}
         </div>
     </div>

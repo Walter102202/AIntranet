@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Error - Intranet Portal') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1>{{ _('Error') }}</h1>
+    <p>{{ error }}</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">{{ _('Back to Home') }}</a>
+</div>
+{% endblock %}

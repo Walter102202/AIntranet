@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Gestión de Vacaciones - Portal de Intranet{% endblock %}
+{% block title %}{{ _('Vacation Management - Intranet Portal') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-md-8">
-            <h1><i class="bi bi-calendar-check"></i> Gestión de Vacaciones</h1>
+            <h1><i class="bi bi-calendar-check"></i> {{ _('Vacation Management') }}</h1>
         </div>
         <div class="col-md-4 text-end">
             <a href="{{ url_for('vacations.request_vacation') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Nueva Solicitud
+                <i class="bi bi-plus-circle"></i> {{ _('New Request') }}
             </a>
         </div>
     </div>
 
     <div class="card mb-4">
         <div class="card-header bg-success text-white">
-            <h5 class="mb-0"><i class="bi bi-person-check"></i> Mis Solicitudes de Vacaciones</h5>
+            <h5 class="mb-0"><i class="bi bi-person-check"></i> {{ _('My Vacation Requests') }}</h5>
         </div>
         <div class="card-body">
             {% if my_vacations %}
@@ -25,13 +25,13 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Fecha Inicio</th>
-                            <th>Fecha Fin</th>
-                            <th>Días</th>
-                            <th>Tipo</th>
-                            <th>Estado</th>
-                            <th>Fecha Solicitud</th>
-                            <th>Aprobador</th>
+                            <th>{{ _('Start Date') }}</th>
+                            <th>{{ _('End Date') }}</th>
+                            <th>{{ _('Days') }}</th>
+                            <th>{{ _('Type') }}</th>
+                            <th>{{ _('Status') }}</th>
+                            <th>{{ _('Request Date') }}</th>
+                            <th>{{ _('Approver') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -40,23 +40,23 @@
                             <td>{{ vacation.fecha_inicio.strftime('%d/%m/%Y') }}</td>
                             <td>{{ vacation.fecha_fin.strftime('%d/%m/%Y') }}</td>
                             <td>{{ vacation.dias_solicitados }}</td>
-                            <td><span class="badge bg-secondary">{{ vacation.tipo }}</span></td>
+                            <td><span class="badge bg-secondary">{{ vacation.tipo|label }}</span></td>
                             <td>
                                 <span class="badge
                                     {% if vacation.estado == 'aprobada' %}bg-success
                                     {% elif vacation.estado == 'pendiente' %}bg-warning
                                     {% elif vacation.estado == 'rechazada' %}bg-danger
                                     {% else %}bg-secondary{% endif %}">
-                                    {{ vacation.estado }}
+                                    {{ vacation.estado|label }}
                                 </span>
                             </td>
                             <td>{{ vacation.fecha_solicitud.strftime('%d/%m/%Y') }}</td>
-                            <td>{{ vacation.aprobador_nombre or 'Pendiente' }}</td>
+                            <td>{{ vacation.aprobador_nombre or _('Pending') }}</td>
                         </tr>
                         {% if vacation.comentarios_aprobador %}
                         <tr>
                             <td colspan="7" class="bg-light">
-                                <small><strong>Comentarios:</strong> {{ vacation.comentarios_aprobador }}</small>
+                                <small><strong>{{ _('Comments:') }}</strong> {{ vacation.comentarios_aprobador }}</small>
                             </td>
                         </tr>
                         {% endif %}
@@ -65,7 +65,7 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-muted mb-0">No tienes solicitudes de vacaciones registradas.</p>
+            <p class="text-muted mb-0">{{ _('You have no vacation requests on record.') }}</p>
             {% endif %}
         </div>
     </div>
@@ -73,7 +73,7 @@
     {% if session.get('rol') in ['admin', 'rrhh'] %}
     <div class="card">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="bi bi-list-check"></i> Todas las Solicitudes (Admin/RRHH)</h5>
+            <h5 class="mb-0"><i class="bi bi-list-check"></i> {{ _('All Requests (Admin/HR)') }}</h5>
         </div>
         <div class="card-body">
             {% if all_vacations %}
@@ -81,14 +81,14 @@
                 <table class="table table-hover">
                     <thead>
                         <tr>
-                            <th>Empleado</th>
-                            <th>Fecha Inicio</th>
-                            <th>Fecha Fin</th>
-                            <th>Días</th>
-                            <th>Tipo</th>
-                            <th>Motivo</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
+                            <th>{{ _('Employee') }}</th>
+                            <th>{{ _('Start Date') }}</th>
+                            <th>{{ _('End Date') }}</th>
+                            <th>{{ _('Days') }}</th>
+                            <th>{{ _('Type') }}</th>
+                            <th>{{ _('Reason') }}</th>
+                            <th>{{ _('Status') }}</th>
+                            <th>{{ _('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -98,27 +98,27 @@
                             <td>{{ vacation.fecha_inicio.strftime('%d/%m/%Y') }}</td>
                             <td>{{ vacation.fecha_fin.strftime('%d/%m/%Y') }}</td>
                             <td>{{ vacation.dias_solicitados }}</td>
-                            <td><span class="badge bg-secondary">{{ vacation.tipo }}</span></td>
-                            <td>{{ vacation.motivo[:50] if vacation.motivo else 'Sin motivo' }}...</td>
+                            <td><span class="badge bg-secondary">{{ vacation.tipo|label }}</span></td>
+                            <td>{{ vacation.motivo[:50] if vacation.motivo else _('No reason given') }}...</td>
                             <td>
                                 <span class="badge
                                     {% if vacation.estado == 'aprobada' %}bg-success
                                     {% elif vacation.estado == 'pendiente' %}bg-warning
                                     {% elif vacation.estado == 'rechazada' %}bg-danger
                                     {% else %}bg-secondary{% endif %}">
-                                    {{ vacation.estado }}
+                                    {{ vacation.estado|label }}
                                 </span>
                             </td>
                             <td>
                                 {% if vacation.estado == 'pendiente' %}
                                 <form method="POST" action="{{ url_for('vacations.approve', vacation_id=vacation.id) }}" style="display: inline;">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                                    <button type="submit" class="btn btn-sm btn-success" title="Aprobar">
+                                    <button type="submit" class="btn btn-sm btn-success" title="{{ _('Approve') }}">
                                         <i class="bi bi-check-circle"></i>
                                     </button>
                                 </form>
                                 <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
-                                        data-bs-target="#rejectModal{{ vacation.id }}" title="Rechazar">
+                                        data-bs-target="#rejectModal{{ vacation.id }}" title="{{ _('Reject') }}">
                                     <i class="bi bi-x-circle"></i>
                                 </button>
                                 {% else %}
@@ -131,7 +131,7 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-muted mb-0">No hay solicitudes de vacaciones.</p>
+            <p class="text-muted mb-0">{{ _('There are no vacation requests.') }}</p>
             {% endif %}
         </div>
     </div>
@@ -143,23 +143,23 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="rejectModalLabel{{ vacation.id }}">Rechazar Solicitud</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    <h5 class="modal-title" id="rejectModalLabel{{ vacation.id }}">{{ _('Reject Request') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button>
                 </div>
                 <form method="POST" action="{{ url_for('vacations.reject', vacation_id=vacation.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                     <div class="modal-body">
-                        <p>¿Estás seguro de rechazar la solicitud de vacaciones de
+                        <p>{{ _('Are you sure you want to reject the vacation request from') }}
                            <strong>{{ vacation.nombre }} {{ vacation.apellido }}</strong>?</p>
                         <div class="mb-3">
-                            <label for="comentarios{{ vacation.id }}" class="form-label">Comentarios:</label>
+                            <label for="comentarios{{ vacation.id }}" class="form-label">{{ _('Comments:') }}</label>
                             <textarea class="form-control" id="comentarios{{ vacation.id }}" name="comentarios"
                                       rows="3" required></textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-danger">Rechazar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Cancel') }}</button>
+                        <button type="submit" class="btn btn-danger">{{ _('Reject') }}</button>
                     </div>
                 </form>
             </div>

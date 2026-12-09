@@ -1,211 +1,166 @@
-# Portal de Intranet Corporativo con Inteligencia Artificial
+# AIntranet
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
-![Flask](https://img.shields.io/badge/Flask-3.0-green.svg)
-![MySQL](https://img.shields.io/badge/MySQL-5.7+-orange.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+**Prototype, not production-ready.**
 
-Portal de intranet completo desarrollado en Python con Flask y que con bases de datos en MySQL, diseñado para la gestión interna de empresas. Incluye un chatbot con IA integrado que responde dudas, ejecuta acciones como pedir vacaciones, generar tickets, publicar anuncios, etc.
+[![tests](https://github.com/Walter102202/AIntranet/actions/workflows/tests.yml/badge.svg)](https://github.com/Walter102202/AIntranet/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Desarrollado utilizando Claude Code.
+## The problem
 
-El ChatBot es model agnostic, yo lo utilizo con GPT 5.1, con reasoning={ "effort": "medium" }.
+Employees lose time finding information and filing requests across separate
+tools: the directory in one place, time off in another, IT support in a third.
 
-## Características Principales
+A chat agent could do this work for them. But an agent that changes company
+data brings two risks:
 
-### Módulos del Sistema
+- **It can act alone.** A misread request, an invented tool call or an
+  instruction hidden in text the agent reads turns into a change nobody
+  approved.
+- **It can act beyond the user's role.** The model does not know that an
+  employee may not approve vacations or read client debt.
 
-| Módulo | Descripción |
-|--------|-------------|
-| **Autenticación** | Login seguro con roles (admin, empleado, rrhh, soporte) |
-| **Directorio de Empleados** | Búsqueda y gestión de información del personal |
-| **Gestión de Vacaciones** | Solicitudes, aprobaciones y seguimiento |
-| **Documentos Corporativos** | Repositorio con categorías y control de descargas |
-| **Anuncios y Noticias** | Comunicados internos con prioridades |
-| **Sistema de Tickets** | Soporte interno con seguimiento de estados |
-| **Chatbot con IA** | Asistente virtual integrado con OpenAI GPT |
+## The solution
 
-### Características Técnicas
+AIntranet is a company intranet in English and Spanish with a chat agent. The
+agent answers questions and files requests with the user's own permissions,
+and asks before every change.
 
-- Contraseñas hasheadas con Werkzeug
-- Sesiones seguras
-- Validación de permisos por rol
-- Protección contra inyección SQL
-- Configuración mediante variables de entorno
-- Arquitectura modular con Blueprints
+Ask it to "request a vacation from January 11 to 15". It prepares the request
+and shows **Confirm** and **Cancel**. Nothing is written until you press
+Confirm. An employee's agent is not offered the tools to approve vacations or
+look up client debt, and if the model calls one anyway, the server refuses to
+run it.
 
-## Requisitos
+The intranet has an employee directory, vacations, documents, announcements,
+support tickets and collections (clients, invoices, balance aging, model
+results). Optionally, the agent can read Power BI reports with a vision model.
 
-- Python 3.8+
-- MySQL 5.7+
-- pip (gestor de paquetes de Python)
+![Dashboard](screenshots/dashboard.png)
 
-## Instalación
+| Employee directory | Vacation requests with approvals |
+|---|---|
+| ![Employee directory](screenshots/employees.png) | ![Vacation requests](screenshots/vacations.png) |
+| **Support tickets** | **The dashboard after switching to Spanish** |
+| ![Support tickets](screenshots/tickets.png) | ![Dashboard in Spanish](screenshots/dashboard-es.png) |
 
-### 1. Clonar el repositorio
+<!-- Chat agent shots go here: screenshots/chat-confirm.png (the request and its
+Confirm card) and screenshots/chat-done.png (the done message).
+`python -m scripts.capture_screenshots` takes them when the app runs with LLM_API_KEY. -->
 
-```bash
-git clone https://github.com/tu-usuario/intranet.git
-cd intranet
-```
+## Quickstart
 
-### 2. Crear y activar entorno virtual
-
-```bash
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# Linux/Mac
-source venv/bin/activate
-```
-
-### 3. Instalar dependencias
+You need Docker with Compose 2.24 or later.
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/Walter102202/AIntranet.git
+cd AIntranet
+docker compose up --build
 ```
 
-### 4. Configurar variables de entorno
+Open http://localhost:5050. On first start the app creates the database and
+four demo users, one per role:
 
-Copia el archivo de ejemplo y configura tus valores:
+| User | Role | What the agent can do for this user |
+|---|---|---|
+| `employee` | Employee | Look up people, departments, documents and announcements; see own vacations and tickets; request a vacation; open a ticket |
+| `hr` | HR | Everything `employee` can, plus see, approve and reject all vacations, and look up collections |
+| `support` | Support | Everything `employee` can, plus see all tickets, change their status, assign them, and look up collections |
+| `admin` | Admin | Everything above, plus create users and announcements, and see system statistics |
+
+The password for all four is `demo1234`, or the value of `DEMO_PASSWORD` in
+`.env`. These accounts are for local use only.
+
+**Chat agent.** Without a key the chat runs in mock mode: it answers with a
+placeholder and calls no tools. To use a real model, create a `.env` file
+next to `docker-compose.yml`:
 
 ```bash
-cp .env.example .env
+LLM_API_KEY=your-key
+# Optional. Any OpenAI-compatible endpoint works; the model must support function calling.
+LLM_API_BASE=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
 ```
 
-Edita `.env` con tu configuración:
+Then restart the app with `docker compose up -d --force-recreate app`.
+`.env.example` lists every setting.
 
-```env
-# Base de datos
-DB_HOST=localhost
-DB_USER=tu_usuario
-DB_PASSWORD=tu_password
-DB_NAME=intranet_db
+To start over with a fresh database: `docker compose down -v`. Without
+`SECRET_KEY` in `.env`, every restart signs everyone out.
 
-# Usuario administrador inicial
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=tu_password_seguro
-ADMIN_EMAIL=admin@tuempresa.com
+## How the agent stays safe
 
-# API de OpenAI (para el chatbot)
-LLM_API_KEY=tu_api_key
-```
+1. **One role table.** `modules/chatbot/permissions.py` says which roles may
+   use each tool. The same table decides which tools the model is offered and
+   whether a call may go ahead: the chat loop in `modules/chatbot/routes.py`
+   refuses a tool outside the user's role before it shows a Confirm card or
+   runs a read tool, and `execute_tool` in `modules/chatbot/tools.py` checks
+   again before running anything. The checks inside each tool stay as a
+   third line.
+2. **Confirmation on the server.** The eight write tools (`ACTION_TOOLS` in
+   `modules/chatbot/actions.py`) never run from the model's call. The server
+   stores a pending action, and the chat shows a card with every argument and
+   Confirm and Cancel. Only the owner's Confirm runs it, within 10 minutes.
+   One conditional database update claims the action, so a double click or a
+   second tab writes once: the late request gets 409, an expired one 410. The
+   role is checked again when the action runs. `create_user` never takes a
+   password from the model: the account gets a random one, and an admin sets
+   the real one in **Users > Edit**. The confirm and cancel endpoints are in
+   `modules/chatbot/routes.py`.
+3. **CSRF on every POST.** Flask-WTF protects every POST, the chat API
+   included (`app.py` has no exemptions). The browser sends the token with
+   `AIntranet.postJSON` (`static/js/http.js`).
+4. **An audit log.** Every confirmed or cancelled chat action goes to
+   `audit_log` (`audit.py`) as `chat_<tool>` (with its arguments and outcome)
+   or `chat_cancel_<tool>`, next to the sign-ins, new users, account
+   activations and deactivations, and vacation decisions made in the web
+   pages. The chat also keeps every tool call in `chatbot_actions` and every
+   pending action's decision in `chatbot_pending_actions`. Clearing a chat
+   deletes its `chatbot_actions` rows, not the audit log.
 
-### 5. Crear la base de datos
+Form posts under `/auth` (sign-in, user admin) are limited to 5 per minute
+and chat requests to 30 per minute. Docker publishes both ports on 127.0.0.1
+only.
 
-```sql
-CREATE DATABASE intranet_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-### 6. Inicializar la base de datos
+## Tests
 
 ```bash
-python init_db.py
+docker compose up -d db
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q
 ```
 
-Este script crea todas las tablas y el usuario administrador inicial.
+Tests run against the MySQL from `docker-compose.yml` (127.0.0.1:3307), in a
+database named by `TEST_DB_NAME` (default `intranet_test`) that each run drops
+and recreates. The chat tests use a scripted fake model; no test calls a real
+one. GitHub Actions runs the same suite on every push and pull request, then
+checks the pinned dependencies for known vulnerabilities with `pip-audit`
+(`.github/workflows/tests.yml`).
 
-### 7. (Opcional) Configurar el chatbot
+## Known limitations
 
-Si deseas usar el chatbot con IA, ejecuta:
+- MySQL only.
+- Microsoft and Google sign-in and Power BI vision are optional and off by
+  default. Tests cover their settings and helpers (unconfigured sign-in,
+  Microsoft scopes, Power BI filters), not a real sign-in or a real report.
+  The sign-in buttons show on the login page even when they are not set up;
+  they then say so.
+- One company per installation.
+- No production hardening: the Docker setup runs Flask's development server
+  in debug mode, and there is no HTTPS setup, backups or secrets management.
+- Database tables, columns and stored values have Spanish names
+  (`vacaciones`, `rol`, `pendiente`). The UI translates them.
 
-```bash
-python create_chatbot_tables.py
-```
+## More docs
 
-### 8. Ejecutar la aplicación
+- [`AGENTS.md`](AGENTS.md): how to work on the code, run the app without
+  Docker, and add a tool.
+- [`CLAUDE.md`](CLAUDE.md): map of the code.
+- [`docs/decisions/`](docs/decisions/): why things are the way they are.
+- [`docs/OAUTH_SETUP.md`](docs/OAUTH_SETUP.md),
+  [`docs/POWERBI_VISION_README.md`](docs/POWERBI_VISION_README.md),
+  [`docs/POWERBI_FILTERS_GUIDE.md`](docs/POWERBI_FILTERS_GUIDE.md):
+  Microsoft and Google sign-in, Power BI reports and their filters.
 
-```bash
-python app.py
-```
+## License
 
-La aplicación estará disponible en: `http://127.0.0.1:5000`
-
-## Estructura del Proyecto
-
-```
-intranet/
-├── app.py                  # Aplicación principal Flask
-├── config.py               # Configuración
-├── database.py             # Conexión a base de datos
-├── models.py               # Modelos de datos
-├── requirements.txt        # Dependencias Python
-├── schema.sql              # Esquema de base de datos
-├── chatbot_schema.sql      # Esquema del chatbot
-├── .env.example            # Plantilla de configuración
-├── modules/                # Módulos de la aplicación
-│   ├── auth/               # Autenticación
-│   ├── employees/          # Directorio de empleados
-│   ├── vacations/          # Gestión de vacaciones
-│   ├── documents/          # Documentos corporativos
-│   ├── announcements/      # Anuncios y noticias
-│   ├── tickets/            # Sistema de tickets
-│   └── chatbot/            # Chatbot con IA
-├── templates/              # Plantillas HTML (Jinja2)
-└── static/                 # Archivos estáticos
-    ├── css/
-    ├── js/
-    └── uploads/
-```
-
-## Roles y Permisos
-
-| Rol | Permisos |
-|-----|----------|
-| **admin** | Acceso completo a todos los módulos |
-| **rrhh** | Gestión de vacaciones y empleados |
-| **soporte** | Gestión de tickets |
-| **empleado** | Acceso básico de lectura y solicitudes |
-
-## Capturas de Pantalla
-
-### Dashboard Principal
-![Dashboard](screenshots/01-dashboard.png)
-
-### Chatbot con IA - Consultas
-![Chatbot Historial](screenshots/02-chatbot-historial.png)
-
-### Chatbot - Crear Vacaciones
-![Chatbot Vacaciones](screenshots/03-chatbot-crear-vacaciones.png)
-
-### Gestión de Vacaciones
-![Vacaciones](screenshots/06-vacaciones-con-nueva.png)
-
-### Chatbot - Consultar Anuncios
-![Chatbot Anuncios](screenshots/04-chatbot-anuncios.png)
-
-### Directorio de Empleados
-![Directorio](screenshots/05-directorio-empleados.png)
-
-### Anuncios y Noticias
-![Anuncios](screenshots/09-anuncios-despues.png)
-
-### Sistema de Tickets
-![Tickets](screenshots/12-tickets-despues.png)
-
-## Configuración del Chatbot
-
-El chatbot utiliza la API de OpenAI. Puedes configurar:
-
-- `LLM_API_KEY`: Tu API key de OpenAI
-- `LLM_MODEL`: Modelo a usar (default: gpt-4o-mini)
-- `LLM_MAX_TOKENS`: Máximo de tokens por respuesta
-- `LLM_TEMPERATURE`: Creatividad del modelo (0.0-1.0)
-
-## Contribuir
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
-3. Commit tus cambios (`git commit -m 'Agregar nueva funcionalidad'`)
-4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
-5. Abre un Pull Request
-
-## Licencia
-
-Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más detalles.
-
-## Soporte
-
-Para reportar bugs o solicitar features, por favor abre un [issue](https://github.com/tu-usuario/intranet/issues).
+MIT. See [`LICENSE`](LICENSE).
